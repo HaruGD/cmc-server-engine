@@ -1,0 +1,97 @@
+#pragma once
+
+#include "Common.h"
+
+#include "Service/ServiceContainer.hpp"
+
+class InventoryComponent {
+private:
+	std::array<ItemStack, 41> m_slots{};
+	uint8_t m_selectedHotbarSlot = 0;
+
+public:
+	InventoryComponent() = default;
+	~InventoryComponent() = default;
+
+	[[nodiscard]]
+	uint8_t getSelectedHotbarSlot() const noexcept {
+		return m_selectedHotbarSlot;
+	}
+
+	[[nodiscard]]
+	const std::array<ItemStack, 41>& getSlots() const noexcept {
+		return m_slots;
+	}
+
+	[[nodiscard]]
+	std::array<ItemStack, 41>& getSlots() noexcept {
+		return m_slots;
+	}
+
+	void setSlots(const std::array<ItemStack, 41>& slots) {
+		m_slots = slots;
+	}
+
+	void setSelectedHotbarSlot(uint8_t slot) {
+		m_selectedHotbarSlot = slot;
+	}
+
+	void moveItem(uint8_t fromSlot, uint8_t toSlot) {
+		if (fromSlot >= 41 || toSlot >= 41) return;
+		if (fromSlot == toSlot) return;
+
+		m_slots[toSlot] = std::move(m_slots[fromSlot]);
+		//m_slots[fromSlot].clear();
+	}
+
+	void mergeItems(uint8_t fromSlot, uint8_t toSlot) {
+		if (fromSlot >= 41 || toSlot >= 41) return;
+
+		ItemStack& from = m_slots[fromSlot];
+		ItemStack& to = m_slots[toSlot];
+
+		//if (from.isEmpty()) return;
+
+		//if (to.isEmpty()) {
+		//	moveItem(fromSlot, toSlot);
+		//	return;
+		//}
+
+		const ItemRegistry& itemRegistry = ServiceContainer::getItemRegistry();
+
+		//const ItemInfo& itemInfo = itemRegistry.getItemInfo(from.itemId);
+
+		//if (from.itemId == to.itemId && itemInfo.maxStackSize > 1) {
+		//	uint8_t roomLeft = itemInfo.maxStackSize - to.count;
+
+		//	if (roomLeft > 0) {
+		//		uint8_t countToMove = std::min(from.count, roomLeft);
+
+		//		to.count += countToMove;
+		//		from.count -= countToMove;
+
+		//		if (from.count == 0) {
+		//			from.clear();
+		//		}
+		//	}
+		//}
+	}
+
+	inline const ItemStack& getSlot(uint8_t slotIdx) const {
+		return m_slots[slotIdx];
+	}
+
+	inline void setHotbarSlot(uint8_t slot) {
+		if (slot < 9) m_selectedHotbarSlot = slot;
+	}
+
+	inline ItemStack& getHeldItem() {
+		uint32_t actualSlotIdx = 36 + m_selectedHotbarSlot;
+		return m_slots[actualSlotIdx];
+	}
+
+	inline const ItemStack& getHeldItem() const {
+		uint32_t actualSlotIdx = 36 + m_selectedHotbarSlot;
+		return m_slots[actualSlotIdx];
+	}
+};

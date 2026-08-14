@@ -1,0 +1,95 @@
+#include "Handlers.hpp"
+#include "Network/Protocol/Packets/Login/LoginPackets.hpp"
+#include "Network/Packet/PacketReader.hpp"
+#include "Network/Packet/PacketWriter.hpp"
+#include "Network/Session/Session.hpp"
+#include "Network/Protocol/Factory/PacketFactory.hpp"
+#include "Logger/Logger.hpp"
+#include "Entity/Player/Player.hpp"
+#include "World/Chunk/ChunkSerializer/ChunkSerializer.hpp"
+#include "Entity/Player/DataSaver/PlayerDataSaveAndLoader.hpp"
+
+void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reader, uint32_t packetId) {
+	if (packetId == 0x00) {
+		// Client Information (serverbound)
+		std::string locale = reader.readString();
+		int8_t viewDistance =
+			static_cast<int8_t>(reader.readUnsignedByte());
+
+		int32_t chatMode = reader.readVarInt();
+		bool chatColors = reader.readBoolean();
+		uint8_t skinParts = reader.readUnsignedByte();
+		int32_t mainHand = reader.readVarInt();
+		bool enableTextFiltering = reader.readBoolean();
+		bool allowServerListings = reader.readBoolean();
+		int32_t particleStatus = reader.readVarInt();
+
+		session->playerInfo.viewDistance = viewDistance;
+
+		Logger::logInfo("Client Info, Locale: " + locale + ", View Distance: " + std::to_string(static_cast<int>(viewDistance)), "Handler/Config");
+	}
+	else if (packetId == 0x03) {
+		Logger::logInfo("Received Acknowledge Finish Config from client!", "Handler/Config");
+
+		session->setSessionState(SessionState::PLAY);
+		Logger::logInfo("Transitioned to PLAY state!", "Session");
+
+		Player* player = session->getWorldManager().addPlayer(
+			session->getWorldManager().getDefaultWorld()->getName(),
+			ServiceContainer::getEntityIdGenerator().getEntityId(),
+			ServiceContainer::uuidToString(session->playerInfo.uuid),
+			session->playerInfo.name,
+			session
+		);
+
+		if (player == nullptr) {
+			Logger::logError("Failed to add player to world", "Handler/Config");
+			session->onDisconnect();
+			return;
+		}
+
+		session->setPlayer(player);
+
+		if (PlayerDataSaveAndLoader::hasPlayerData(player->getUuid())) {
+			const auto playerData = PlayerDataSaveAndLoader::loadPlayerData(player->getUuid());
+			player->loadPlayerData(*playerData);
+		}
+
+		const int chunkX = player->getPos().chunkX;
+		const int chunkZ = player->getPos().chunkZ;
+
+		session->sendPacket(PlayPacketFactory::createPlayLogin(player));
+
+		session->sendPacket(PlayerAbilitiesPacket::createPlayerAbilities(player->getAbilitiesComponent()));
+
+		session->sendPacket(PlayPacketFactory::createStartWaitingforLevelChunks());
+		session->sendPacket(PlayPacketFactory::createSetChunkCacheCenter(chunkX, chunkZ));
+		session->sendPacket(PlayPacketFactory::createSynchronizePlayerPosition
+		(player->getPos().x, player->getPos().y, player->getPos().z,
+			player->getPos().motionX, player->getPos().motionY, player->getPos().motionZ,
+			player->getPos().yaw, player->getPos().pitch)
+		);
+		session->sendPacket(PlayPacketFactory::createChunkBatchStart());
+
+		Chunk& chunk = player->getWorld()->getChunkManager().loadChunk(chunkX, chunkZ);
+
+		session->sendPacket(
+			PlayPacketFactory::createChunkDataAndUpdateLight(ChunkSerializer::serialize(chunk))
+		);
+
+		int count = 1;
+		for (int z = chunkZ - 10; z <= chunkZ + 10; ++z) {
+			for (int x = chunkX - 10; x <= chunkX + 10; ++x) {
+				if (x == chunkX && z == chunkZ) continue;
+				session->sendPacket(PlayPacketFactory::createChunkDataAndUpdateLight(ChunkSerializer::serialize(player->getWorld()->getChunkManager().loadChunk(x, z))));
+				count++;
+			}
+		}
+
+		session->sendPacket(PlayPacketFactory::createChunkBatchFinished(count));
+
+		session->startKeepAliveTimer();
+
+		Logger::logInfo("Chunk End", "Chunk");
+	}
+}

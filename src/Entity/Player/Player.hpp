@@ -1,0 +1,53 @@
+#pragma once
+
+#include "Common.h"
+#include "World/Chunk/ChunkManager/ChunkManager.hpp"
+#include "Entity/Entity.hpp"
+#include "Inventory.hpp"
+#include "PlayerData.hpp"
+#include "Entity/Components.hpp"
+
+class Session;
+
+class Player : public Entity {
+private:
+	std::string m_name;
+
+	InventoryComponent m_inventory;
+
+	PlayerAbilitiesComponent m_playerAbilities;
+
+	int32_t m_viewDistance = 12;
+	std::unordered_set<int64_t> m_loadedChunks;
+
+	Session* m_session = nullptr;
+
+public:
+	Player(uint32_t entityId, const std::string& uuid, const std::string& name, Session* session);
+	~Player() = default;
+
+	void updateCooldown();
+
+	void recordDeathLocation(const std::string& world, double x, double y, double z);
+
+	bool tryUsePortal();
+
+	const std::string& getName() const;
+	InventoryComponent& getInventory();
+	int32_t getViewDistance() const;
+
+	void setGameMode(uint8_t gameMode);
+
+	void onTick() override;
+
+	[[nodiscard]]
+	PlayerData createPlayerData() const;
+
+	void loadPlayerData(const PlayerData& playerData);
+
+	PlayerAbilitiesComponent& getAbilitiesComponent();
+
+	Session* getSession() {
+		return m_session;
+	}
+};
