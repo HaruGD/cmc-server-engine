@@ -1,6 +1,7 @@
 #include "Common.h"
 #include "Network/Handlers/Handlers.hpp"
 #include "World/WorldManager/WorldManager.hpp"
+#include "asio.hpp"
 
 class PacketReader;
 

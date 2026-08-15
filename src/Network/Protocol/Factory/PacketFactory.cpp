@@ -359,8 +359,8 @@ namespace PlayPacketFactory {
 	std::shared_ptr<Packet> createForgetLevelChunk(int32_t chunkX, int32_t chunkZ) {
 		PacketWriter writer;
 
-		writer.writeInt(chunkX);
 		writer.writeInt(chunkZ);
+		writer.writeInt(chunkX);
 
 		return writer.build(PlayPacket::FORGET_LEVEL_CHUNK);
 	}

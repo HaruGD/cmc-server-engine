@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Common.h"
+#include <Queue>
+#include <mutex>
 
 template <typename T>
 class ThreadSafeQueue {

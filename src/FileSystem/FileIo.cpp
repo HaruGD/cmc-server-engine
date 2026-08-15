@@ -1,4 +1,6 @@
 #include "FileIo.hpp"
+#include <fstream>
+#include <filesystem>
 
 bool FileIO::exists(const std::filesystem::path& path) {
 	std::error_code error;

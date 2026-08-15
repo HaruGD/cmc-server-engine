@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common.h"
+#include <nlohmann/json.hpp>
 
 struct ItemInfo {
 	uint16_t id = UINT16_MAX;

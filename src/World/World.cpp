@@ -77,6 +77,10 @@ void World::tick() {
     for (auto& [id, player] : m_players) {
         player->tick();
     }
+
+    for (auto& [id, player] : m_players) {
+        m_chunkViewManager.updatePlayerView(player.get());
+    }
 }
 
 std::vector<Player*> World::getPlayers() {

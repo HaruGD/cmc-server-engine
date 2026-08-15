@@ -6,6 +6,7 @@
 #include "Inventory.hpp"
 #include "PlayerData.hpp"
 #include "Entity/Components.hpp"
+#include <unordered_set>
 
 class Session;
 
@@ -49,5 +50,9 @@ public:
 
 	Session* getSession() {
 		return m_session;
+	}
+
+	void setViewDistance(int8_t viewDistance) {
+		m_viewDistance = viewDistance;
 	}
 };

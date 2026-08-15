@@ -1,6 +1,9 @@
 #pragma once
 
 #include "Common.h"
+#include <Queue>
+#include <mutex>
+#include <atomic>
 
 class ConsoleManager {
 public:

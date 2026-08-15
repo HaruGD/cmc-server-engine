@@ -3,6 +3,9 @@
 #include "Common.h"
 #include "NBT/NbtWriter.hpp"
 #include "Network/Packet/PacketWriter.hpp"
+#include <iostream>
+#include <fstream>
+#include <nlohmann/json.hpp>
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;

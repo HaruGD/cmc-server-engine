@@ -2,6 +2,8 @@
 
 #include "Common.h"
 #include "Network/Packet/PacketWriter.hpp"
+#include <unordered_set>
+#include <filesystem>
 
 class UpdateTagsBuilder {
 public:

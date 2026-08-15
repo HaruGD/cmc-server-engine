@@ -8,6 +8,7 @@
 #include "Entity/EntityIdGenerator.hpp"
 #include "Console/ConsoleManager.hpp"
 #include "Console/ServerConsole.hpp"
+#include <array>
 
 class ServiceContainer {
 private:

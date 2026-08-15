@@ -1,6 +1,9 @@
 #include "UpdateTagsBuilder.hpp"
-
 #include "Network/Packet/PacketWriter.hpp"
+#include <fstream>
+#include <iostream>
+#include <nlohmann/json.hpp>
+#include <filesystem>
 
 using json = nlohmann::json;
 namespace fs = std::filesystem;
@@ -226,10 +229,10 @@ UpdateTagsBuilder::build(
 
 	for (const RegistrySource& source : registries) {
 		if (!fs::exists(source.tagsFolder)) {
-			std::cout
-				<< "[UpdateTags] Skipping missing folder: "
-				<< source.tagsFolder.string()
-				<< '\n';
+			//std::cout
+			//	<< "[UpdateTags] Skipping missing folder: "
+			//	<< source.tagsFolder.string()
+			//	<< '\n';
 
 			continue;
 		}
@@ -266,14 +269,14 @@ UpdateTagsBuilder::build(
 				std::move(numericIds));
 		}
 
-		std::cout
-			<< "[UpdateTags] "
-			<< built.registryId
-			<< ": entries="
-			<< entryIds.size()
-			<< ", tags="
-			<< built.tags.size()
-			<< '\n';
+		//std::cout
+		//	<< "[UpdateTags] "
+		//	<< built.registryId
+		//	<< ": entries="
+		//	<< entryIds.size()
+		//	<< ", tags="
+		//	<< built.tags.size()
+		//	<< '\n';
 
 		builtRegistries.push_back(std::move(built));
 	}

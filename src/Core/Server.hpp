@@ -3,6 +3,7 @@
 #include "Common.h"
 #include "World/WorldManager/WorldManager.hpp"
 #include "Console/ServerConsole.hpp"
+#include "asio.hpp"
 
 using asio::ip::tcp;
 

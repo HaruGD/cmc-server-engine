@@ -1,5 +1,6 @@
 #include "PacketDispatcher.hpp"
 #include "Network/Session/Session.hpp"
+#include <iostream>
 
 void PacketDispatcher::dispatch(std::shared_ptr<Session> session, const std::vector<uint8_t>& rawData) const {
 	PacketReader reader(rawData);

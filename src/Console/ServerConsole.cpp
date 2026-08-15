@@ -2,6 +2,7 @@
 #include "Core/Server.hpp"
 #include "Service/ServiceContainer.hpp"
 #include "Logger/Logger.hpp"
+#include <thread>
 
 ServerConsole::~ServerConsole() {
 	m_isRunning = false;

@@ -26,26 +26,11 @@ void PlayHandler::handlePosition(std::shared_ptr<Session> session, PacketReader&
 	int32_t newChunkX = player->getPos().chunkX;
 	int32_t newChunkZ = player->getPos().chunkZ;
 
-	//Logger::logInfo("Pos Packet receive", "PosRo");
-
 	if (oldChunkX != newChunkX || oldChunkZ != newChunkZ) {
-		//Logger::logInfo("update chunk pos", "ChunkPosUpdate");
-
 		auto* world = player->getWorld();
 
-		//Logger::logInfo("Before ChunkManager", "PosRo");
-		world->getChunkManager()
-			.updatePlayerLoadArea(player);
-		//Logger::logInfo("After ChunkManager", "PosRo");
-
-		//Logger::logInfo("Before ChunkViewManager", "PosRo");
-		world->getChunkViewManager()
-			.updatePlayerView(player);
-		//Logger::logInfo("After ChunkViewManager", "PosRo");
+		world->getChunkManager().updatePlayerLoadArea(player);
 	}
-
-	//Logger::logInfo("Pos Packet receive", "Pos");
-
 }
 
 void PlayHandler::handlePositionRotation(std::shared_ptr<Session> session, PacketReader& reader) {
@@ -73,22 +58,11 @@ void PlayHandler::handlePositionRotation(std::shared_ptr<Session> session, Packe
 	int32_t newChunkX = player->getPos().chunkX;
 	int32_t newChunkZ = player->getPos().chunkZ;
 
-	//Logger::logInfo("Pos Packet receive", "PosRo");
-
 	if (oldChunkX != newChunkX || oldChunkZ != newChunkZ) {
-		//Logger::logInfo("update chunk pos", "ChunkPosUpdate");
-
 		auto* world = player->getWorld();
 
-		//Logger::logInfo("Before ChunkManager", "PosRo");
 		world->getChunkManager()
 			.updatePlayerLoadArea(player);
-		//Logger::logInfo("After ChunkManager", "PosRo");
-
-		//Logger::logInfo("Before ChunkViewManager", "PosRo");
-		world->getChunkViewManager()
-			.updatePlayerView(player);
-		//Logger::logInfo("After ChunkViewManager", "PosRo");
 	}
 }
 

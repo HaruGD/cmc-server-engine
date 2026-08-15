@@ -1,5 +1,6 @@
 #include "FileJson.hpp"
 #include "FileIo.hpp"
+#include <iostream>
 
 json JsonLoader::loadJson(const std::string& path) {
 	auto text = FileIO::readText(path);

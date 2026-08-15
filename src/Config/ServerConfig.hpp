@@ -19,8 +19,8 @@ struct ServerConfig {
 	// --- Server Properties ---
 	std::string motd = "Daimin";
 	int32_t maxPlayers = 20;
-	int32_t maxViewDistance = 10;
-	int32_t simulationDistance = 8;
+	int32_t maxViewDistance = 16;
+	int32_t simulationDistance = 12;
 	int32_t msPerTick = 50;
 
 	// --- Gameplay & Rules ---

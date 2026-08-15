@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Common.h"
+#include "Block/BlockEntity.hpp"
+#include <array>
 
 class Chunk;
 
@@ -52,12 +54,17 @@ public:
 	int32_t getX() const { return m_x; }
 	int32_t getZ() const { return m_z; }
 
+	void addBlockEntity(BlockEntity blockEntity);
+	BlockEntity* getBlockEntity(int32_t x, int32_t y, int32_t z);
+	void removeBlockEntity(int32_t x, int32_t y, int32_t z);
+
 private:
 	int32_t m_x;
 	int32_t m_z;
 	int32_t m_minY;
 
 	std::array<std::unique_ptr<ChunkSection>, SECTION_COUNT> m_sections;
+	std::vector<BlockEntity> m_blockEntities;
 };
 
 //class Chunk {

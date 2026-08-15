@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common.h"
+#include <nlohmann/json.hpp>
 
 struct BlockPropertyInfo {
 	std::string name;

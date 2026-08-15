@@ -48,6 +48,8 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 			return;
 		}
 
+		player->setViewDistance(session->playerInfo.viewDistance);
+
 		session->setPlayer(player);
 
 		if (PlayerDataSaveAndLoader::hasPlayerData(player->getUuid())) {
@@ -78,8 +80,8 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 		);
 
 		int count = 1;
-		for (int z = chunkZ - 10; z <= chunkZ + 10; ++z) {
-			for (int x = chunkX - 10; x <= chunkX + 10; ++x) {
+		for (int z = chunkZ - 8; z <= chunkZ + 8; ++z) {
+			for (int x = chunkX - 8; x <= chunkX + 8; ++x) {
 				if (x == chunkX && z == chunkZ) continue;
 				session->sendPacket(PlayPacketFactory::createChunkDataAndUpdateLight(ChunkSerializer::serialize(player->getWorld()->getChunkManager().loadChunk(x, z))));
 				count++;
@@ -87,6 +89,8 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 		}
 
 		session->sendPacket(PlayPacketFactory::createChunkBatchFinished(count));
+
+		player->getWorld()->getChunkManager().updatePlayerLoadArea(player);
 
 		session->startKeepAliveTimer();
 

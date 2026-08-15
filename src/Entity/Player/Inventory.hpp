@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Common.h"
-
 #include "Service/ServiceContainer.hpp"
+#include <array>
 
 class InventoryComponent {
 private:

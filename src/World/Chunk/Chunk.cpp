@@ -103,3 +103,35 @@ void Chunk::setBlock(int x, int y, int z, uint16_t blockId) {
 
     section->setBlock(x, localY, z, blockId);
 }
+
+void Chunk::addBlockEntity(BlockEntity blockEntity) {
+    for (auto& existing : m_blockEntities) {
+        if (existing.x == blockEntity.x && existing.y == blockEntity.y && existing.z == blockEntity.z) {
+            existing = blockEntity;
+            return;
+        }
+    }
+
+    m_blockEntities.push_back(std::move(blockEntity));
+}
+
+BlockEntity* Chunk::getBlockEntity(int32_t x, int32_t y, int32_t z) {
+    for (auto& blockEntity : m_blockEntities) {
+        if (blockEntity.x == x && blockEntity.y == y && blockEntity.z == z) {
+            return &blockEntity;
+        }
+    }
+
+    return nullptr;
+}
+
+void Chunk::removeBlockEntity(int32_t x, int32_t y, int32_t z) {
+    std::erase_if(
+        m_blockEntities,
+        [x, y, z](const BlockEntity& blockEntity) {
+            return blockEntity.x == x &&
+                blockEntity.y == y &&
+                blockEntity.z == z;
+        }
+    );
+}

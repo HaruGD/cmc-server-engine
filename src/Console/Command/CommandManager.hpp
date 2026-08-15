@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common.h"
+#include <Queue>
 
 class CommandManager {
 private:

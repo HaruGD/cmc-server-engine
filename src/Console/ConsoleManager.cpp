@@ -1,4 +1,6 @@
 #include "ConsoleManager.hpp"
+#include <conio.h>
+#include <iostream>
 
 void ConsoleManager::run() {
     {

@@ -3,6 +3,49 @@
 #include "Entity/Player/Player.hpp"
 #include "Service/ServiceContainer.hpp"
 
+void ChunkManager::start() {
+    m_loadWorker.start();
+}
+
+void ChunkManager::shutdown() {
+    m_loadWorker.shutdown();
+}
+
+void ChunkManager::requestChunkLoad(int32_t x, int32_t z) {
+    uint64_t key = makeKey(x, z);
+
+    if (m_chunks.contains(key)) {
+        return;
+    }
+
+    if (m_loadingChunks.contains(key)) {
+        return;
+    }
+
+    m_loadingChunks.insert(key);
+
+    m_loadWorker.requestLoad(x, z);
+}
+
+void ChunkManager::processLoadResults() {
+    ChunkLoadResult result;
+
+    while (m_loadWorker.tryGetResult(result)) {
+        uint64_t key = makeKey(result.x, result.z);
+
+        m_loadingChunks.erase(key);
+
+        ChunkRuntimeInfo info;
+        info.chunk = std::move(result.chunk);
+
+        m_chunks.emplace(key, std::move(info));
+
+        // Pending operation process
+    }
+}
+
+// ----------- Chunk Manager -------------
+
 uint64_t ChunkManager::makeKey(int32_t x, int32_t z) {
     return
         (static_cast<uint64_t>(
@@ -175,4 +218,6 @@ void ChunkManager::tick() {
     for (auto [x, z] : unloadList) {
         unloadChunk(x, z);
     }
+
+    processLoadResults();
 }

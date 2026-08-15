@@ -2,6 +2,7 @@
 
 #include "Network/Packet/PacketReader.hpp"
 #include "Network/Packet/PacketWriter.hpp"
+#include <array>
 
 struct LoginStartPacket {
 	std::string username;
