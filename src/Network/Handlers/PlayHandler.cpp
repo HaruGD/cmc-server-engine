@@ -14,7 +14,7 @@ void Handler::handlePlay(std::shared_ptr<Session> session, PacketReader& reader,
 	//);
 
 	if (packetId == 0x2C) {
-		Logger::logInfo("PLAYER_LOADED received", "Play");
+		Logger::logInfo("Player Loaded", "Play");
 	}
 
 	if (packetId == ServerboundPlayPacket::KEEP_ALIVE) {

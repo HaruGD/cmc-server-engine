@@ -135,3 +135,7 @@ void Chunk::removeBlockEntity(int32_t x, int32_t y, int32_t z) {
         }
     );
 }
+
+std::vector<BlockEntity> Chunk::getBlockEntities() {
+    return m_blockEntities;
+}

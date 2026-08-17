@@ -6,6 +6,7 @@
 #include "World/Chunk/ChunkSerializer/ChunkSerializer.hpp"
 #include "Network/Protocol/Factory/PacketFactory.hpp"
 #include "Logger/Logger.hpp"
+#include <chrono>
 
 uint64_t ChunkViewManager::makeKey(int32_t x, int32_t z) {
 	return
@@ -134,8 +135,14 @@ void ChunkViewManager::updatePlayerView(Player* player) {
 
 	int32_t sentCount = 0;
 
+	constexpr int32_t MAX_CHUNKS_PER_TICK = 32;
+
 	for (uint64_t key : requiredChunks) {
-		if (state.sentChunks.contains(key)) {
+		if (sentCount >= MAX_CHUNKS_PER_TICK) {
+			break;
+		}
+
+		if (state.sentChunks.contains(key) || state.pendingChunks.contains(key)) {
 			continue;
 		}
 
@@ -160,18 +167,19 @@ void ChunkViewManager::updatePlayerView(Player* player) {
 			);
 		}
 
-		auto serialized =
-			ChunkSerializer::serialize(*chunk);
+		auto snapshot = ChunkSnapshotGenerator::generate(*chunk);
 
-		session->sendPacket(
-			PlayPacketFactory::
-			createChunkDataAndUpdateLight(
-				serialized
-			)
-		);
+		m_chunkSendWorker.requestSend({
+			.playerId = player->getEntityId(),
+			.x = x,
+			.z = z,
+			.session = session->shared_from_this(),
+			.snapshot = std::move(snapshot)
+		});
 
-		state.sentChunks.insert(key);
+		//std::cout << "request send chunk" << std::endl;
 
+		state.pendingChunks.insert(key);
 		++sentCount;
 	}
 
@@ -189,4 +197,33 @@ void ChunkViewManager::removePlayer(Player* player) {
 	}
 
 	m_playerViews.erase(player->getEntityId());
+}
+
+void ChunkViewManager::processSendResults() {
+	ChunkSendResult result;
+
+	while (m_chunkSendWorker.tryGetResult(result)) {
+		auto it = m_playerViews.find(result.playerId);
+
+		if (it == m_playerViews.end()) {
+			continue;
+		}
+
+		auto& state = it->second;
+		uint64_t key = makeKey(result.x, result.z);
+
+		state.pendingChunks.erase(key);
+
+		if (result.success) {
+			state.sentChunks.insert(key);
+		}
+	}
+}
+
+void ChunkViewManager::tick() {
+	processSendResults();
+}
+
+void ChunkViewManager::start() {
+	m_chunkSendWorker.start();
 }

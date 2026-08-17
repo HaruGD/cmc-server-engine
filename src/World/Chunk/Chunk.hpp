@@ -13,6 +13,11 @@ struct ChunkRuntimeInfo {
 
 	std::chrono::steady_clock::time_point unloadTime;
 	bool unloadScheduled = false;
+
+	bool saveInProgress = false;
+
+	uint64_t revision = 0;
+	uint64_t savedRevision = 0;
 };
 
 class ChunkSection {
@@ -53,9 +58,11 @@ public:
 
 	int32_t getX() const { return m_x; }
 	int32_t getZ() const { return m_z; }
+	int32_t getMinY() const { return m_minY; }
 
 	void addBlockEntity(BlockEntity blockEntity);
 	BlockEntity* getBlockEntity(int32_t x, int32_t y, int32_t z);
+	std::vector<BlockEntity> getBlockEntities();
 	void removeBlockEntity(int32_t x, int32_t y, int32_t z);
 
 private:

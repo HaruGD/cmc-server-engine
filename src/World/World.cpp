@@ -1,7 +1,10 @@
 #include "World.hpp"
 #include "Network/Session/Session.hpp"
 
-World::World(const std::string& worldName) : m_worldName(worldName), m_chunkManager() {}
+World::World(const std::string& worldName) : m_worldName(worldName), m_chunkManager() {
+    m_chunkManager.start();
+    m_chunkViewManager.start();
+}
 
 std::optional<uint16_t> World::getBlock(int32_t x, int32_t y, int32_t z) {
     static const uint16_t air =
@@ -30,10 +33,18 @@ void World::setBlock(int32_t x, int32_t y, int32_t z, uint16_t blockId) {
     int32_t localX = x & 15;
     int32_t localZ = z & 15;
 
-    auto& chunk =
-        m_chunkManager.loadChunk(chunkX, chunkZ);
+    if (!m_chunkManager.setBlock(
+        chunkX,
+        chunkZ,
+        localX,
+        y,
+        localZ,
+        blockId))
+    {
+        m_chunkManager.requestChunkLoad(chunkX, chunkZ);
 
-    chunk.setBlock(localX, y, localZ, blockId);
+        // connect pending operation later
+    }
 }
 
 Player* World::addPlayer(
@@ -81,6 +92,8 @@ void World::tick() {
     for (auto& [id, player] : m_players) {
         m_chunkViewManager.updatePlayerView(player.get());
     }
+
+    m_chunkViewManager.tick();
 }
 
 std::vector<Player*> World::getPlayers() {

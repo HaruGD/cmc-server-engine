@@ -69,7 +69,7 @@ file(
 add_executable(
     CMC_Server_Engine
     ${SOURCES}
- "src/World/Chunk/ChunkLoadWorker/ChunkLoadWorker.cpp")
+ "src/World/Chunk/ChunkLoadWorker/ChunkLoadWorker.cpp" "src/World/Chunk/ChunkSaveWorker/ChunkSaveWorker.cpp" "src/World/Chunk/ChunkSnapshotGenerator/ChunkSnapshotGenerator.cpp" "src/World/Chunk/ChunkSendWorker/ChunkSendWorker.cpp")
 
 
 # ============================================================

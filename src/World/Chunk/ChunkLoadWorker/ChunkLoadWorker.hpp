@@ -3,6 +3,7 @@
 #include <mutex>
 #include <queue>
 #include <condition_variable>
+#include "World/Chunk/ChunkGenerator/ChunkGenerator.hpp"
 
 class Chunk;
 
@@ -30,6 +31,8 @@ private:
 
 	std::mutex m_resultMutex;
 	std::queue<ChunkLoadResult> m_results;
+
+	ChunkGenerator m_chunkGenerator;
 
 private:
 	void workerLoop();

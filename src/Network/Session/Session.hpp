@@ -36,6 +36,18 @@ public:
 	void setPlayer(Player* player);
 	Player* getPlayer();
 
+	std::string getIpAddress() {
+		return internetProtocolAddress_;
+	}
+
+	uint16_t getSourcePort() {
+		return sourcePort_;
+	}
+
+	void setPlayerName(const std::string name) {
+		playerName_ = name;
+	}
+
 private:
 	void doRead();
 
@@ -65,4 +77,8 @@ private:
 	WorldManager& worldManager_;
 
 	Player* player_ = nullptr;
+	std::string playerName_;
+
+	std::string internetProtocolAddress_;
+	uint16_t sourcePort_;
 };

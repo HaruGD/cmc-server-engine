@@ -11,7 +11,7 @@ void PlayHandler::handlePlayerAbilities(std::shared_ptr<Session> session, Packet
 	if (player == nullptr) return;
 
 	if (!reader.hasRemaining()) {
-		Logger::logWarn("Invalid Player Abilities packet: missing flags", "Handler/Play");
+		Logger::logWarn("Invalid Player Abilities packet: missing flags", "Play");
 		return;
 	}
 
@@ -23,7 +23,7 @@ void PlayHandler::handlePlayerAbilities(std::shared_ptr<Session> session, Packet
 	if (abilities.allowFlying) {
 		abilities.flying = requestedFlying;
 
-		Logger::logInfo("Player flying state changed: " + std::to_string(abilities.flying), "Handler/Play");
+		//Logger::logInfo("Player flying state changed: " + std::to_string(abilities.flying), "Play");
 	}
 	else {
 		abilities.flying = false;

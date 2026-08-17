@@ -96,6 +96,7 @@ ChunkLoadResult ChunkLoadWorker::loadChunk(const ChunkLoadRequest& request) {
 	auto chunk = std::make_unique<Chunk>(request.x, request.z, -64);
 
 	// Chunk Generate or Load
+	m_chunkGenerator.generate(*chunk);
 
 	return {
 		.x = request.x,

@@ -4,6 +4,8 @@
 
 class Chunk;
 class ChunkSection;
+class ChunkSnapshot;
+class ChunkSectionSnapshot;
 
 struct SerializedPalette {
     uint8_t bitsPerEntry = 0;
@@ -28,9 +30,13 @@ struct SerializedChunk {
 class ChunkSerializer {
 private:
     static SerializedPalette createBlockPalette(const ChunkSection& section);
-    static SerializedChunkSection serializeChunkSection(const ChunkSection& section);
+    static SerializedPalette createBlockPalette(const ChunkSectionSnapshot& section);
     static SerializedPalette createBiomePalette(const ChunkSection& section);
+    static SerializedPalette createBiomePalette(const ChunkSectionSnapshot& section);
+    static SerializedChunkSection serializeChunkSection(const ChunkSection& section);
+    static SerializedChunkSection serializeChunkSection(const ChunkSectionSnapshot& section);
 
 public:
     static SerializedChunk serialize(Chunk& chunk);
+    static SerializedChunk serialize(ChunkSnapshot& chunk);
 };

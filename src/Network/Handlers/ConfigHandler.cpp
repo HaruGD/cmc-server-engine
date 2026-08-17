@@ -8,6 +8,8 @@
 #include "Entity/Player/Player.hpp"
 #include "World/Chunk/ChunkSerializer/ChunkSerializer.hpp"
 #include "Entity/Player/DataSaver/PlayerDataSaveAndLoader.hpp"
+#include <iomanip>
+#include <sstream>
 
 void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reader, uint32_t packetId) {
 	if (packetId == 0x00) {
@@ -26,13 +28,13 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 
 		session->playerInfo.viewDistance = viewDistance;
 
-		Logger::logInfo("Client Info, Locale: " + locale + ", View Distance: " + std::to_string(static_cast<int>(viewDistance)), "Handler/Config");
+		//Logger::logInfo("Client Info, Locale: " + locale + ", View Distance: " + std::to_string(static_cast<int>(viewDistance)), "Handler/Config");
 	}
 	else if (packetId == 0x03) {
-		Logger::logInfo("Received Acknowledge Finish Config from client!", "Handler/Config");
+		//Logger::logInfo("Received Acknowledge Finish Config from client!", "Handler/Config");
 
 		session->setSessionState(SessionState::PLAY);
-		Logger::logInfo("Transitioned to PLAY state!", "Session");
+		//Logger::logInfo("Transitioned to PLAY state!", "Session");
 
 		Player* player = session->getWorldManager().addPlayer(
 			session->getWorldManager().getDefaultWorld()->getName(),
@@ -94,6 +96,30 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 
 		session->startKeepAliveTimer();
 
-		Logger::logInfo("Chunk End", "Chunk");
+		std::ostringstream oss;
+		oss << std::fixed << std::setprecision(2);
+
+		std::string posLog = "";
+
+		oss << player->getPos().x;
+		posLog += oss.str() + ", ";
+
+		oss.str("");
+		oss.clear();
+
+		oss << player->getPos().y;
+		posLog += oss.str() + ", ";
+
+		oss.str("");
+		oss.clear();
+
+		oss << player->getPos().z;
+		posLog += oss.str();
+
+		std::string log = player->getName()
+			+ "[" + session->getIpAddress() + ":" + std::to_string(session->getSourcePort())
+			+ "] logged in with entity id " + std::to_string(player->getEntityId())
+			+ " at (" + posLog + ")";
+		Logger::logInfo(log, "Network");
 	}
 }

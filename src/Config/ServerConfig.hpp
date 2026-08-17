@@ -6,8 +6,8 @@
 
 struct ServerConfig {
 	// --- Server Information ---
-	std::string version = "26.1.2";
-	uint16_t protocol = 775;
+	const std::string version = "26.1.2";
+	const uint16_t protocol = 775;
 
 	// --- Network Settiongs ---
 	std::string serverIp = "0.0.0.0";

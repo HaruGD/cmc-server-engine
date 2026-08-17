@@ -20,10 +20,12 @@ Session::Session(asio::ip::tcp::socket socket, WorldManager& worldManager)
 	const auto endpoint = socket_.remote_endpoint(ec);
 
 	if (!ec) {
-		Logger::logInfo("New Client connected from: " + endpoint.address().to_string(), "Session");
+		internetProtocolAddress_ = endpoint.address().to_string();
+		sourcePort_ = endpoint.port();
+		Logger::logDebug("New Client connected from: " + internetProtocolAddress_, "Session");
 	}
 	else {
-		Logger::logInfo("New Client connected", "Session");
+		Logger::logDebug("New Client connected", "Session");
 	}
 }
 
@@ -85,7 +87,13 @@ void Session::onDisconnect() {
 	);
 	socket_.close(ignored);
 
-	Logger::logInfo("Client disconnected", "Session");
+	if (state_ != SessionState::STATUS) {
+		Logger::logInfo(playerName_ + " lost connection: Disconnected", "Network");
+	}
+
+	if (state_ == SessionState::PLAY) {
+		Logger::logInfo(playerName_ + " left the game", "Network");
+	}
 }
 
 void Session::processStreambuffer() {

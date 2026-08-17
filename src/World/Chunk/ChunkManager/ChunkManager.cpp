@@ -5,10 +5,38 @@
 
 void ChunkManager::start() {
     m_loadWorker.start();
+    m_saveWorker.start();
 }
 
 void ChunkManager::shutdown() {
     m_loadWorker.shutdown();
+    m_saveWorker.shutdown();
+}
+
+bool ChunkManager::setBlock(
+    int32_t chunkX,
+    int32_t chunkZ,
+    int32_t localX,
+    int32_t y,
+    int32_t localZ,
+    uint16_t blockId
+) {
+    auto it = m_chunks.find(makeKey(chunkX, chunkZ));
+
+    if (it == m_chunks.end()) {
+        return false;
+    }
+
+    it->second.chunk->setBlock(
+        localX,
+        y,
+        localZ,
+        blockId
+    );
+
+    ++it->second.revision;
+
+    return true;
 }
 
 void ChunkManager::requestChunkLoad(int32_t x, int32_t z) {
@@ -35,12 +63,27 @@ void ChunkManager::processLoadResults() {
 
         m_loadingChunks.erase(key);
 
+        int32_t references = 0;
+
+        for (const auto& [entityId, state] : m_playerLoadStates) {
+            if (result.x >= state.chunkX - state.loadRadius &&
+                result.x <= state.chunkX + state.loadRadius &&
+                result.z >= state.chunkZ - state.loadRadius &&
+                result.z <= state.chunkZ + state.loadRadius) {
+                ++references;
+            }
+        }
+
         ChunkRuntimeInfo info;
         info.chunk = std::move(result.chunk);
+        info.loadReferences = references;
+
+        if (references == 0) {
+            info.unloadScheduled = true;
+            info.unloadTime = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+        }
 
         m_chunks.emplace(key, std::move(info));
-
-        // Pending operation process
     }
 }
 
@@ -96,7 +139,6 @@ void ChunkManager::unloadChunk(int32_t x, int32_t z) {
         return;
     }
 
-    //saveChunk(*it->second.chunk);
     m_chunks.erase(makeKey(x, z));
 }
 
@@ -151,8 +193,8 @@ void ChunkManager::updatePlayerLoadArea(Player* player) {
             auto it = m_chunks.find(makeKey(x, z));
 
             if (it == m_chunks.end()) {
-                loadChunk(x, z);
-                it = m_chunks.find(makeKey(x, z));
+                requestChunkLoad(x, z);
+                continue;
             }
 
             it->second.loadReferences += 1;
@@ -201,23 +243,69 @@ void ChunkManager::removePlayer(Player* player) {
     }
 }
 
+void ChunkManager::processSaveResults() {
+    ChunkSaveResult result;
+
+    while (m_saveWorker.tryGetResult(result)) {
+        auto it = m_chunks.find(makeKey(result.x, result.z));
+
+        if (it == m_chunks.end()) {
+            continue;
+        }
+
+        auto& info = it->second;
+
+        info.saveInProgress = false;
+
+        if (!result.success) {
+            continue;
+        }
+
+        info.savedRevision = result.revision;
+    }
+}
+
 void ChunkManager::tick() {
+    processLoadResults();
+    processSaveResults();
+
     auto now = std::chrono::steady_clock::now();
 
     std::vector<std::pair<int32_t, int32_t>> unloadList;
 
     for (auto& [key, info] : m_chunks) {
-        if (info.loadReferences == 0 && info.unloadScheduled && now >= info.unloadTime) {
-            unloadList.emplace_back(
-                info.chunk->getX(),
-                info.chunk->getZ()
-            );
+        if (info.loadReferences != 0 ||
+            !info.unloadScheduled ||
+            now < info.unloadTime) {
+            continue;
         }
+
+        if (info.saveInProgress) {
+            continue;
+        }
+
+        if (info.revision != info.savedRevision) {
+            auto snapshot =
+                ChunkSnapshotGenerator::generate(*info.chunk);
+
+            m_saveWorker.requestSave({
+                .x = info.chunk->getX(),
+                .z = info.chunk->getZ(),
+                .revision = info.revision,
+                .snapshot = std::move(snapshot)
+                });
+
+            info.saveInProgress = true;
+            continue;
+        }
+
+        unloadList.emplace_back(
+            info.chunk->getX(),
+            info.chunk->getZ()
+        );
     }
 
     for (auto [x, z] : unloadList) {
         unloadChunk(x, z);
     }
-
-    processLoadResults();
 }
