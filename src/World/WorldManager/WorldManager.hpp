@@ -30,6 +30,7 @@ public:
 	);
 	bool removePlayer(uint32_t entityId);
 	Player* getPlayer(uint32_t entityId);
+	Player* getPlayer(const std::string name);
 	void savePlayer(Player* player);
 
 	void tick();

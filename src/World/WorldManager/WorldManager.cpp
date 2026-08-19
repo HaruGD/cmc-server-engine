@@ -1,5 +1,6 @@
 #include "WorldManager.hpp"
 #include "Entity/Player/DataSaver/PlayerDataSaveAndLoader.hpp"
+#include <iostream>
 
 World* WorldManager::createWorld(const std::string& worldName) {
 	auto it = m_worlds.find(worldName);
@@ -156,4 +157,16 @@ std::vector<World*> WorldManager::getWorlds() {
 	}
 
 	return worlds;
+}
+
+Player* WorldManager::getPlayer(const std::string name) {
+	for (auto& [nameId, world] : m_worlds) {
+		Player* player = world->getPlayer(name);
+		if (player) {
+			//std::cout << "WorldManager getPlayer: " << player << std::endl;
+			return player;
+		}
+	}
+
+	return nullptr;
 }

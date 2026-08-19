@@ -3,6 +3,11 @@
 #include "Service/ServiceContainer.hpp"
 #include "Logger/Logger.hpp"
 #include <thread>
+#include <string_view>
+#include <ranges>
+#include "Entity/Player/Player.hpp"
+#include "Network/Session/Session.hpp"
+#include <iostream>
 
 ServerConsole::~ServerConsole() {
 	m_isRunning = false;
@@ -53,7 +58,16 @@ void ServerConsole::processCommand() {
 			break;
 		}
 		else {
-			Logger::logCmd(command, "Console");
+			Player* player = m_server->getWorldManager().getPlayer(command);
+			player = nullptr;
+			//std::cout << "Console player: " << player << std::endl;
+			if (player) {
+				Logger::logInfo(player->getName() + " kicked", "Command");
+				player->getSession()->onDisconnect();
+			}
+			else {
+				Logger::logCmd(command, "Console");
+			}
 		}
 	}
 }

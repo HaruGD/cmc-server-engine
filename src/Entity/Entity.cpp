@@ -1,6 +1,14 @@
 #include "Entity.hpp"
+#include "Service/ServiceContainer.hpp"
 
-Entity::Entity(int32_t entityId, const std::string& uuid) : m_entityId(entityId), m_uuid(uuid) {}
+Entity::Entity(int32_t entityId, const std::string& uuid) : m_entityId(entityId), m_uuid(uuid) {
+	onSummon();
+}
+
+Entity::~Entity() {
+	onDestroy(); // Caution required
+	ServiceContainer::getEntityIdGenerator().release(m_entityId);
+}
 
 int32_t Entity::getEntityId() const {
 	return m_entityId;

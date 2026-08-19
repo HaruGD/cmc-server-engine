@@ -1,5 +1,6 @@
 #include "World.hpp"
 #include "Network/Session/Session.hpp"
+#include <iostream>
 
 World::World(const std::string& worldName) : m_worldName(worldName), m_chunkManager() {
     m_chunkManager.start();
@@ -69,6 +70,15 @@ Player* World::addPlayer(
 }
 
 bool World::removePlayer(uint32_t entityId) {
+    Player* player = getPlayer(entityId);
+
+    if (!player) {
+        return false;
+    }
+
+    m_chunkManager.removePlayer(player);
+    m_chunkViewManager.removePlayer(player);
+
     return m_players.erase(entityId) != 0;
 }
 
@@ -104,4 +114,18 @@ std::vector<Player*> World::getPlayers() {
     }
 
     return players;
+}
+
+Player* World::getPlayer(const std::string name) {
+    for (auto& [id, player] : m_players) {
+        //std::cout << "World getPlayer called (in for loop): " << player->getName() << "LLL" << std::endl;
+        //std::cout << "Input Name: " << name << "LLL" << std::endl;
+        if (player->getName() == name) {
+            //std::cout << "World getPlayer called (in for loop) if continue" << std::endl;
+            //std::cout << "World getPlayer: " << player << std::endl;
+            return player.get();
+        }
+    }
+
+    return nullptr;
 }

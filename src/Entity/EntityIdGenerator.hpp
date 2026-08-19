@@ -1,18 +1,26 @@
 #pragma once
 
 #include "Common.h"
+#include <queue>
 
 class EntityIdGenerator {
 private:
-	int32_t m_entityId = 0;
+	std::queue<int32_t> m_freeIds;
 
-	void addEntityId() {
-		m_entityId += 1;
-	}
+	int32_t m_entityId = 0;
 
 public:
 	int32_t getEntityId() {
-		addEntityId();
-		return m_entityId - 1;
+		if (!m_freeIds.empty()) {
+			int32_t id = m_freeIds.front();
+			m_freeIds.pop();
+			return id;
+		}
+
+		return m_entityId++;
+	}
+
+	void release(int32_t id) {
+		m_freeIds.push(id);
 	}
 };

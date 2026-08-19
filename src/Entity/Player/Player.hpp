@@ -25,7 +25,6 @@ private:
 
 public:
 	Player(uint32_t entityId, const std::string& uuid, const std::string& name, Session* session);
-	~Player() = default;
 
 	void updateCooldown();
 

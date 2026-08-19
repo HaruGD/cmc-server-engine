@@ -240,6 +240,8 @@ void ChunkManager::removePlayer(Player* player) {
                 }
             }
         }
+
+        m_playerLoadStates.erase(playerIt);
     }
 }
 

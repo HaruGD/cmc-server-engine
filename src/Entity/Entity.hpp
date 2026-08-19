@@ -20,8 +20,10 @@ protected:
 
 public:
 	Entity(int32_t entityId, const std::string& uuid);
+	~Entity();
 
-	virtual ~Entity() = default;
+	virtual void onSummon() {}
+	virtual void onDestroy() {}
 
 	void tick();
 	virtual void onTick() {}

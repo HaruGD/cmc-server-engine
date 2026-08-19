@@ -70,8 +70,6 @@ void Session::onDisconnect() {
 	if (state_ == SessionState::PLAY && player_ != nullptr) {
 		const uint32_t entityId = player_->getEntityId();
 
-		player_->getWorld()->getChunkManager().removePlayer(player_);
-
 		getWorldManager().savePlayer(player_);
 		player_->getWorld()->removePlayer(entityId);
 

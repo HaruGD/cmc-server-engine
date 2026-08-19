@@ -73,26 +73,27 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 			player->getPos().motionX, player->getPos().motionY, player->getPos().motionZ,
 			player->getPos().yaw, player->getPos().pitch)
 		);
-		session->sendPacket(PlayPacketFactory::createChunkBatchStart());
+		//->sendPacket(PlayPacketFactory::createChunkBatchStart());
 
-		Chunk& chunk = player->getWorld()->getChunkManager().loadChunk(chunkX, chunkZ);
+		//Chunk& chunk = player->getWorld()->getChunkManager().loadChunk(chunkX, chunkZ);
 
-		session->sendPacket(
-			PlayPacketFactory::createChunkDataAndUpdateLight(ChunkSerializer::serialize(chunk))
-		);
+		//session->sendPacket(
+		//	PlayPacketFactory::createChunkDataAndUpdateLight(ChunkSerializer::serialize(chunk))
+		//);
 
-		int count = 1;
-		for (int z = chunkZ - 8; z <= chunkZ + 8; ++z) {
-			for (int x = chunkX - 8; x <= chunkX + 8; ++x) {
-				if (x == chunkX && z == chunkZ) continue;
-				session->sendPacket(PlayPacketFactory::createChunkDataAndUpdateLight(ChunkSerializer::serialize(player->getWorld()->getChunkManager().loadChunk(x, z))));
-				count++;
-			}
-		}
+		//int count = 1;
+		//for (int z = chunkZ - 8; z <= chunkZ + 8; ++z) {
+		//	for (int x = chunkX - 8; x <= chunkX + 8; ++x) {
+		//		if (x == chunkX && z == chunkZ) continue;
+		//		session->sendPacket(PlayPacketFactory::createChunkDataAndUpdateLight(ChunkSerializer::serialize(player->getWorld()->getChunkManager().loadChunk(x, z))));
+		//		count++;
+		//	}
+		//}
 
-		session->sendPacket(PlayPacketFactory::createChunkBatchFinished(count));
+		//session->sendPacket(PlayPacketFactory::createChunkBatchFinished(count));
 
 		player->getWorld()->getChunkManager().updatePlayerLoadArea(player);
+		player->getWorld()->getChunkViewManager().updatePlayerView(player);
 
 		session->startKeepAliveTimer();
 
