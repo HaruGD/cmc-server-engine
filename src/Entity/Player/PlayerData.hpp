@@ -25,7 +25,7 @@ struct PlayerData {
 
 	uint8_t selectedSlot = 0;
 
-	std::array<ItemStack, 41> inventory{};
+	std::array<ItemStack, 46> inventory{};
 
 	std::string lastDeathWorld = "overworld";
 	int32_t lastDeathX = 0, lastDeathY = 0, lastDeathZ = 0;

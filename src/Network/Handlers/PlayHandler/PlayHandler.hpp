@@ -13,4 +13,6 @@ public:
 	static void handleRotation(std::shared_ptr<Session> session, PacketReader& reader);
 
 	static void handlePlayerAbilities(std::shared_ptr<Session> session, PacketReader& reader);
+	
+	static void handlePlayerAction(std::shared_ptr<Session> session, PacketReader& reader);
 };

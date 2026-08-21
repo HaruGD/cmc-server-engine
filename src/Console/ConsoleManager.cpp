@@ -43,7 +43,7 @@ void ConsoleManager::run() {
             continue;
         }
 
-        // 특수키
+        // special key
         if (ch == 0 || ch == 224) {
             if (_kbhit()) {
                 _getch();
@@ -52,7 +52,7 @@ void ConsoleManager::run() {
             continue;
         }
 
-        // 일반 문자
+        // normal char
         if (ch >= 32 && ch <= 126) {
             m_inputBuffer.push_back(
                 static_cast<char>(ch)

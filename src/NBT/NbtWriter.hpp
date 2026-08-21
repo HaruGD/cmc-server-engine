@@ -28,12 +28,12 @@ public:
     size_t size() const { return buf_.size(); }
     void clear() { buf_.clear(); }
 
-    // ---------- 원시 값 쓰기 (빅엔디안) ----------
+    // ---------- write primitive value (big endian) ----------
 
     void writeRawByte(uint8_t v) { buf_.push_back(v); }
 
     void writeRawShort(int16_t v) {
-        uint16_t u = static_cast<uint16_t>(v); // 같은 크기 정수 변환 -> 비트 보존, 안전
+        uint16_t u = static_cast<uint16_t>(v); //same size integer convertion -> bit preservation, safety
         buf_.push_back(static_cast<uint8_t>((u >> 8) & 0xFF));
         buf_.push_back(static_cast<uint8_t>(u & 0xFF));
     }
@@ -54,7 +54,7 @@ public:
 
     void writeRawFloat(float v) {
         uint32_t bits;
-        std::memcpy(&bits, &v, sizeof(bits)); // 비트 재해석: memcpy가 안전 (strict aliasing 위반 없음)
+        std::memcpy(&bits, &v, sizeof(bits)); // Bit reinterpretation: memcpy is safe (no strict aliasing violation)
         writeRawInt(static_cast<int32_t>(bits));
     }
 
@@ -64,14 +64,14 @@ public:
         writeRawLong(static_cast<int64_t>(bits));
     }
 
-    // 이름/문자열: 길이(Short, 2바이트) + UTF-8 바이트
+    // Name/String: Length (Short, 2 bytes) + UTF-8 bytes
     void writeRawString(const std::string& s) {
         writeRawShort(static_cast<int16_t>(s.size()));
         buf_.insert(buf_.end(), s.begin(), s.end());
     }
 
-    // ---------- Named Tag 헬퍼 ----------
-    // 태그 헤더만 쓴다: [타입][이름길이][이름]. 값은 호출부에서 이어서 씀.
+    // ---------- Named Tag Helper ----------
+    // Write tag header only: [Type][Name Length][Name]. Value is appended by the caller.
     void writeTagHeader(TagType type, const std::string& name) {
         writeRawByte(static_cast<uint8_t>(type));
         writeRawString(name);
@@ -130,25 +130,25 @@ public:
         for (int64_t l : arr) writeRawLong(l);
     }
 
-    // ---------- Compound ----------
-    // 사용법:
-    //   writer.beginCompound("root");
-    //     writer.writeIntTag("foo", 1);
-    //     writer.beginCompound("nested");
-    //       ...
-    //     writer.endCompound();
-    //   writer.endCompound();
+    // --------- Compound ----------
+    // Usage:
+    //  writer.beginCompound("root");
+    //    writer.writeIntTag("foo", 1);
+    //    writer.beginCompound("nested");
+    //      ...
+    //    writer.endCompound();
+    //  writer.endCompound();
     void beginCompound(const std::string& name) {
         writeTagHeader(Compound, name);
     }
 
-    // 네트워크 NBT 전용: 1.20.2+ 프로토콜은 "루트" Compound 태그에
-    // 이름 필드(타입 바이트 뒤의 2바이트 길이 + 이름) 자체가 없음.
-    // Registry Data / 기타 패킷에서 최상위 Compound를 시작할 땐
-    // 반드시 이걸 쓸 것 (beginCompound("") 쓰면 안 됨 — 여분의
-    // 00 00 이 붙어서 클라이언트 디코딩이 깨짐).
+    // For Network NBT only: The 1.20.2+ protocol completely omits the name field
+    // (the 2-byte length + name after the type byte) in the root Compound tag.
+    // Always use this function when starting the top-level Compound for Registry Data
+    // or other packets. Do NOT use beginCompound(empty_string) - it appends redundant
+    // 00 00 bytes and breaks client decoding.
     void beginRootCompound() {
-        writeRawByte(static_cast<uint8_t>(Compound)); // 이름 없이 타입 바이트만
+        writeRawByte(static_cast<uint8_t>(Compound)); // Type byte only (no name)
     }
 
     void endCompound() {
@@ -156,18 +156,22 @@ public:
     }
 
     // ---------- List ----------
-    // 리스트 요소는 이름이 없으므로, 요소 쓰기는 write*Value 계열(아래)을 사용
-    // 사용법:
+    // List elements are anonymous (no name field). Use the write*Value methods (below) to write elements.
+    // Usage:
     //   writer.beginList("items", NbtWriter::Compound, count);
-    //   for (...) { writer.beginCompoundValue(); ...; writer.endCompound(); }
+    //   for (...) { 
+    //       writer.beginCompoundValue(); 
+    //       ...; 
+    //       writer.endCompound(); 
+    //   }
     void beginList(const std::string& name, TagType elementType, int32_t count) {
         writeTagHeader(List, name);
         writeRawByte(static_cast<uint8_t>(elementType));
         writeRawInt(count);
     }
 
-    // 리스트 안의 값 전용(이름 없이 값만) — Compound 요소는 헤더 없이 바로 필드들 쓰고 endCompound()
-    void beginCompoundValue() { /* Compound 요소는 헤더가 없음: 별도 처리 불필요 */ }
+    // For list elements only (values only, no name) — Compound elements write fields directly without a header, then call endCompound()
+    void beginCompoundValue() { /* Compound elements have no header: no extra handling needed */ }
 
     void writeByteValue(int8_t v) { writeRawByte(static_cast<uint8_t>(v)); }
     void writeShortValue(int16_t v) { writeRawShort(v); }
@@ -182,10 +186,10 @@ private:
 };
 
 /*
-=== 사용 예시: 바이옴 레지스트리 엔트리 하나 인코딩 ===
+=== Usage Example: Encoding a Single Biome Registry Entry ===
 
 NbtWriter w;
-w.beginCompound("");                       // 최상위 루트 컴파운드 (이름은 보통 빈 문자열)
+w.beginCompound("");                       // Top-level root compound (name is usually an empty string)
     w.writeFloatTag("temperature", 0.8f);
     w.writeFloatTag("downfall", 0.4f);
     w.writeByteTag("has_precipitation", 0);
@@ -198,9 +202,9 @@ w.beginCompound("");                       // 최상위 루트 컴파운드 (이
 w.endCompound();
 
 const std::vector<uint8_t>& bytes = w.buffer();
-// 이 bytes를 Registry Data 패킷의 "Data" 필드에 그대로 삽입
+// Insert these bytes directly into the Data field of the Registry Data packet.
 
-=== List 예시: 문자열 리스트 ===
+=== List Example: String List ===
 
 NbtWriter w;
 w.beginCompound("");
@@ -209,6 +213,7 @@ w.beginCompound("");
         w.writeStringValue("minecraft:forest");
 w.endCompound();
 
-주의: List 안에 Compound가 들어가는 경우, 각 Compound 요소는
-"이름 없는 값"이라 별도 헤더 없이 바로 필드들을 쓰고 마지막에 endCompound()(0x00)로 닫으면 됩니다.
+Note: When placing Compounds inside a List, each Compound element is an
+anonymous value. Write the fields directly without an extra header,
+and close each with endCompound() (0x00) at the end.
 */

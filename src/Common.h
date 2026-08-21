@@ -22,3 +22,9 @@ enum class SessionState {
 	CONFIGURATION,
 	PLAY
 };
+
+struct BlockPos {
+	int32_t x = 0;
+	int32_t y = 0;
+	int32_t z = 0;
+};

@@ -80,5 +80,7 @@ private:
 	std::string playerName_;
 
 	std::string internetProtocolAddress_;
-	uint16_t sourcePort_;
+	uint16_t sourcePort_ = 12345;
+
+	uint64_t id_ = 0;
 };

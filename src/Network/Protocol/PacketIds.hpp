@@ -46,6 +46,10 @@ namespace ServerboundPlayPacket {
     constexpr int32_t PLAYER_ROTATION = 0x20;
 
     constexpr int32_t PLAYER_ABILITIES = 0x28;
+
+    //--------------- Block -----------------
+
+    constexpr int32_t PLAYER_ACTION = 0x29;
 }
 
 namespace ClientboundPlayPacket {

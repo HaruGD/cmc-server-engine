@@ -35,7 +35,8 @@ public:
 
 			slotJson["item_id"] = slot.itemId;
 			slotJson["count"] = slot.count;
-			slotJson["durability"] = slot.durability;
+			
+			slotJson["components"] = slot.components.toJson();
 
 			j["inventory"]["slots"].push_back(std::move(slotJson));
 		}
@@ -103,7 +104,7 @@ public:
 				for (std::size_t i = 0; i < count; ++i) {
 					data.inventory[i].itemId = slots[i].value("item_id", 0);
 					data.inventory[i].count = slots[i].value("count", 0);
-					data.inventory[i].durability = slots[i].value("durability", 0);
+					//data.inventory[i].durability = slots[i].value("durability", 0);
 				}
 			}
 

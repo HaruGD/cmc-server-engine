@@ -121,3 +121,25 @@ float PacketReader::readFloat() {
     const uint32_t bits = static_cast<uint32_t>(readInt());
     return std::bit_cast<float>(bits);
 }
+
+BlockPos PacketReader::readPosition() {
+    uint64_t value = readLong();
+
+    int32_t x = static_cast<int32_t>(value >> 38);
+    int32_t y = static_cast<int32_t>(value & 0xFFF);
+    int32_t z = static_cast<int32_t>((value >> 12) & 0x3FFFFFF);
+
+    if (x >= 0x2000000) {
+        x -= 0x4000000;
+    }
+
+    if (y >= 0x800) {
+        y -= 0x1000;
+    }
+
+    if (z >= 0x2000000) {
+        z -= 0x4000000;
+    }
+
+    return { x, y, z };
+}

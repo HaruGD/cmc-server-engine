@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common.h"
+#include "Item/DynamicContainer/DynamicContainer.hpp"
 #include <nlohmann/json.hpp>
 
 struct ItemInfo {
@@ -13,7 +14,12 @@ struct ItemInfo {
 };
 
 struct ItemStack {
-	uint16_t itemId = UINT16_MAX;
-	uint32_t count = 0;
-	uint32_t durability = 0;
+	int32_t itemId = -1;
+	int32_t count = 0;
+
+	DynamicContainer components;
+
+	bool isEmpty() const {
+		return itemId < 0 || count <= 0;
+	}
 };

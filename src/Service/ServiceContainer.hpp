@@ -8,6 +8,7 @@
 #include "Entity/EntityIdGenerator.hpp"
 #include "Console/ConsoleManager.hpp"
 #include "Console/ServerConsole.hpp"
+#include "Network/Session/SessionIdManager.hpp"
 #include <array>
 
 class ServiceContainer {
@@ -19,6 +20,7 @@ private:
 	inline static EntityIdGenerator m_entityIdGenerator;
 	inline static ConsoleManager m_consoleManager;
 	inline static ServerConsole m_serverConsole;
+	inline static SessionIdManager m_sessionIdManager;
 
 public:
 	ServiceContainer() = default;
@@ -53,6 +55,10 @@ public:
 
 	inline static ServerConsole& getServerConsole() {
 		return m_serverConsole;
+	}
+
+	inline static SessionIdManager& getSessionIdManager() {
+		return m_sessionIdManager;
 	}
 	
 	static std::string uuidToString(const std::array<uint8_t, 16>& uuid) {

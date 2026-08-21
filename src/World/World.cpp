@@ -104,6 +104,8 @@ void World::tick() {
     }
 
     m_chunkViewManager.tick();
+
+    m_gameTime += 1;
 }
 
 std::vector<Player*> World::getPlayers() {

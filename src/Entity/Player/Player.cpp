@@ -54,6 +54,12 @@ int32_t Player::getViewDistance() const {
 }
 
 void Player::setGameMode(uint8_t gameMode) {
+	if (gameMode > 3) {
+		return;
+	}
+
+	m_gameplay.previousGameMode = m_gameplay.gameMode;
+
 	m_playerAbilities.invulnerable = false;
 	m_playerAbilities.flying = false;
 	m_playerAbilities.allowFlying = false;

@@ -43,6 +43,10 @@ void Handler::handlePlay(std::shared_ptr<Session> session, PacketReader& reader,
 		case ServerboundPlayPacket::PLAYER_ABILITIES:
 			PlayHandler::handlePlayerAbilities(session, reader);
 			break;
+
+		case ServerboundPlayPacket::PLAYER_ACTION:
+			PlayHandler::handlePlayerAction(session, reader);
+			break;
 		}
 	}
 }

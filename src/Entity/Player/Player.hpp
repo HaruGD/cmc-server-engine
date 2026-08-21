@@ -18,6 +18,8 @@ private:
 
 	PlayerAbilitiesComponent m_playerAbilities;
 
+	BlockBreakState m_blockBreakState;
+
 	int32_t m_viewDistance = 12;
 	std::unordered_set<int64_t> m_loadedChunks;
 
@@ -53,5 +55,9 @@ public:
 
 	void setViewDistance(int8_t viewDistance) {
 		m_viewDistance = viewDistance;
+	}
+
+	BlockBreakState& getBlockBreakState() {
+		return m_blockBreakState;
 	}
 };

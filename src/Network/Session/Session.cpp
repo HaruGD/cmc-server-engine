@@ -27,6 +27,8 @@ Session::Session(asio::ip::tcp::socket socket, WorldManager& worldManager)
 	else {
 		Logger::logDebug("New Client connected", "Session");
 	}
+
+	id_ = ServiceContainer::getSessionIdManager().getId();
 }
 
 void Session::start() {

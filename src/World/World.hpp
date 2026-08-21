@@ -56,11 +56,17 @@ public:
 		return m_chunkViewManager;
 	}
 
+	uint64_t getGameTime() {
+		return m_gameTime;
+	}
+
 private:
 	std::string m_worldName;
 	ChunkManager m_chunkManager;
 	ChunkViewManager m_chunkViewManager;
 	std::unordered_map<uint32_t, std::unique_ptr<Player>> m_players;
+
+	uint64_t m_gameTime = 0;
 };
 
 //class World {

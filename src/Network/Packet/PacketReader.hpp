@@ -24,6 +24,8 @@ public:
 
 	bool readBoolean();
 
+	BlockPos readPosition();
+
 	bool hasRemaining() const;
 
 private:

@@ -45,3 +45,13 @@ struct PlayerAbilitiesComponent {
 	float flyingSpeed = 0.05f;
 	float walkingSpeed = 0.1f;
 };
+
+struct BlockBreakState {
+	bool breaking = false;
+
+	int32_t x = 0;
+	int32_t y = 0;
+	int32_t z = 0;
+
+	float progress = 0.0f;
+};
