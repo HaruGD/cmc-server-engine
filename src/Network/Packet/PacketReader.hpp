@@ -12,6 +12,7 @@ public:
 	uint8_t readUnsignedByte();
 	uint16_t readUnsignedShort();
 
+	int16_t readShort();
 	int32_t readInt();
 	int64_t readLong();
 

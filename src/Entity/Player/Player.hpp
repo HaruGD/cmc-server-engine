@@ -3,9 +3,10 @@
 #include "Common.h"
 #include "World/Chunk/ChunkManager/ChunkManager.hpp"
 #include "Entity/Entity.hpp"
-#include "Inventory.hpp"
+#include "Entity/Player/Inventory/Inventory.hpp"
 #include "PlayerData.hpp"
 #include "Entity/Components.hpp"
+#include "GUI/OpenMenu.hpp"
 #include <unordered_set>
 
 class Session;
@@ -15,6 +16,7 @@ private:
 	std::string m_name;
 
 	InventoryComponent m_inventory;
+	OpenMenu m_openMenu;
 
 	PlayerAbilitiesComponent m_playerAbilities;
 
@@ -60,4 +62,10 @@ public:
 	BlockBreakState& getBlockBreakState() {
 		return m_blockBreakState;
 	}
+
+	void syncInventorySlot(int32_t slot);
+
+	std::array<ItemStack, 46> buildInventoryMenuSlots() const;
+
+	ItemStack& getMenuSlot(int32_t menuSlot);
 };

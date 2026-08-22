@@ -104,7 +104,8 @@ public:
 				for (std::size_t i = 0; i < count; ++i) {
 					data.inventory[i].itemId = slots[i].value("item_id", 0);
 					data.inventory[i].count = slots[i].value("count", 0);
-					//data.inventory[i].durability = slots[i].value("durability", 0);
+
+					data.inventory[i].components.fromJson(slots[i].value("components", nlohmann::json::object()));
 				}
 			}
 

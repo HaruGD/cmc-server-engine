@@ -36,6 +36,10 @@ namespace PlayPacket {
     constexpr int32_t SET_DEFAULT_SPAWN_POSITION = 0x61;
 
     constexpr int32_t FORGET_LEVEL_CHUNK = 0x25;
+
+    constexpr int32_t CONTAINER_SET_CONTENT = 0x12;
+    constexpr int32_t SET_PLAYER_INVENTORY = 0x6C;
+    constexpr int32_t CONTAINER_CLICK = 0x12;
 }
 
 namespace ServerboundPlayPacket {

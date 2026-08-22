@@ -68,6 +68,11 @@ bool PacketReader::hasRemaining() const {
     return offset_ < buffer_.size();
 }
 
+int16_t PacketReader::readShort() {
+    uint16_t value = readUnsignedShort();
+    return static_cast<int16_t>(value);
+}
+
 int32_t PacketReader::readInt() {
     if (offset_ + 4 > buffer_.size()) {
         throw std::runtime_error("PacketReader: Buffer underflow while reading Int");

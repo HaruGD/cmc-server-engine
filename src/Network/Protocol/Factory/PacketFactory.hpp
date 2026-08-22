@@ -10,6 +10,8 @@
 #include "RegistryDataBuilder.hpp"
 #include "Entity/Components.hpp"
 #include "World/Chunk/Chunk.hpp"
+#include "Item/ItemInfo.hpp"
+#include <array>
 
 class Player;
 struct SerializedChunk;
@@ -36,4 +38,12 @@ namespace PlayPacketFactory {
 
 namespace PlayerAbilitiesPacket{
 	std::shared_ptr<Packet> createPlayerAbilities(const PlayerAbilitiesComponent& playerAbilities);
+}
+
+namespace PlayerInventory {
+	void writeItemStack(PacketWriter& writer, const ItemStack& stack);
+
+	std::shared_ptr<Packet> createContainerSetContent(int32_t stateId, const std::array<ItemStack, 46>& items, const ItemStack& carriedItem);
+
+	std::shared_ptr<Packet> createSetPlayerInventory(int32_t slot, const ItemStack& item);
 }

@@ -3,6 +3,7 @@
 #include "Common.h"
 #include "Service/ServiceContainer.hpp"
 #include <array>
+#include <iostream>
 
 class InventoryComponent {
 public:
@@ -57,9 +58,23 @@ public:
 		m_slots = slots;
 	}
 
+	std::vector<ItemStack> getItems() {
+		return std::vector<ItemStack>(m_slots.begin(), m_slots.end());
+	}
+
+	ItemStack& getCarriedItem() {
+		return m_carriedItem;
+	}
+
+	void setCarriedItem(ItemStack stack) {
+		m_carriedItem = stack;
+	}
+
 private:
 	std::array<ItemStack, SLOT_COUNT> m_slots{};
 	uint8_t m_selectedHotbarSlot = 0;
+
+	ItemStack m_carriedItem;
 };
 
 //class InventoryComponent {

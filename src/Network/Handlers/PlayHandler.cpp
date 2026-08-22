@@ -27,6 +27,14 @@ void Handler::handlePlay(std::shared_ptr<Session> session, PacketReader& reader,
 		}
 	}
 	else {
+		if (packetId != ServerboundPlayPacket::PLAYER_POSITION &&
+			packetId != ServerboundPlayPacket::PLAYER_POSITION_ROTATION &&
+			packetId != ServerboundPlayPacket::PLAYER_ROTATION &&
+			packetId != 0x0D)
+		{
+			//Logger::logInfo("Called Handle Play: " + std::to_string(packetId), "Play");
+		}
+
 		switch (packetId) {
 		case ServerboundPlayPacket::PLAYER_POSITION:
 			PlayHandler::handlePosition(session, reader);
@@ -46,6 +54,10 @@ void Handler::handlePlay(std::shared_ptr<Session> session, PacketReader& reader,
 
 		case ServerboundPlayPacket::PLAYER_ACTION:
 			PlayHandler::handlePlayerAction(session, reader);
+			break;
+
+		case PlayPacket::CONTAINER_CLICK:
+			PlayHandler::handleContainerClick(session, reader);
 			break;
 		}
 	}

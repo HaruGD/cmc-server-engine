@@ -4,6 +4,8 @@
 #include "Entity/Player/Player.hpp"
 #include "World/Chunk/ChunkSerializer/ChunkSerializer.hpp"
 #include "Logger/Logger.hpp"
+#include <iostream>
+#include <array>
 
 namespace PacketFactory {
 	std::shared_ptr<Packet> createFeatureFlags() {
@@ -395,5 +397,46 @@ namespace PlayerAbilitiesPacket {
 		writer.writeFloat(playerAbilities.walkingSpeed);
 		
 		return writer.build(ClientboundPlayPacket::PLAYER_ABILITIES);
+	}
+}
+
+namespace PlayerInventory {
+	void writeItemStack(PacketWriter& writer, const ItemStack& stack) {
+		if (stack.isEmpty()) {
+			writer.writeVarInt(0);
+			return;
+		}
+
+		writer.writeVarInt(stack.count);
+		writer.writeVarInt(stack.itemId);
+
+		writer.writeVarInt(0); // positiveCount
+		writer.writeVarInt(0); // negativeCount
+	}
+
+	std::shared_ptr<Packet> createContainerSetContent(int32_t stateId, const std::array<ItemStack, 46>& items, const ItemStack& carriedItem) {
+		PacketWriter writer;
+
+		writer.writeVarInt(0);
+		writer.writeVarInt(stateId);
+
+		writer.writeVarInt(static_cast<int32_t>(items.size()));
+
+		for (const auto& item : items) {
+			writeItemStack(writer, item);
+		}
+
+		writeItemStack(writer, carriedItem);
+
+		return writer.build(PlayPacket::CONTAINER_SET_CONTENT);
+	}
+
+	std::shared_ptr<Packet> createSetPlayerInventory(int32_t slot, const ItemStack& item) {
+		PacketWriter writer;
+
+		writer.writeVarInt(slot);
+		writeItemStack(writer, item);
+
+		return writer.build(PlayPacket::SET_PLAYER_INVENTORY);
 	}
 }

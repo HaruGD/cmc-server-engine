@@ -59,11 +59,14 @@ void ServerConsole::processCommand() {
 		}
 		else {
 			Player* player = m_server->getWorldManager().getPlayer(command);
+
 			player = nullptr;
-			//std::cout << "Console player: " << player << std::endl;
+
 			if (player) {
-				Logger::logInfo(player->getName() + " kicked", "Command");
-				player->getSession()->onDisconnect();
+				//Logger::logCmd("check player", "Console");
+
+				player->getInventory().setSlot(0, ItemStack{ .itemId = -1, .count = 0 });
+				player->syncInventorySlot(0);
 			}
 			else {
 				Logger::logCmd(command, "Console");

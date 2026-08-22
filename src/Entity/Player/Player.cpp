@@ -2,6 +2,7 @@
 #include "World/World.hpp"
 #include "Network/Session/Session.hpp"
 #include "Network/Protocol/Factory/PacketFactory.hpp"
+#include "GUI/MenuSlot.hpp"
 
 Player::Player(uint32_t entityId, const std::string& uuid, const std::string& name, Session* session)
 	: Entity(entityId, uuid), m_name(name), m_session(session) {
@@ -211,4 +212,92 @@ void Player::loadPlayerData(const PlayerData& playerData) {
 		playerData.previousGameMode;
 
 	m_playerAbilities.flying = playerData.flying;
+}
+
+void Player::syncInventorySlot(int32_t slot) {
+	const auto& item = m_inventory.getSlot(slot);
+
+	//std::cout << "[SYNC SLOT] slot=" << slot
+	//	<< " itemId=" << item.itemId
+	//	<< " count=" << item.count << '\n';
+
+	m_session->sendPacket(
+		PlayerInventory::createSetPlayerInventory(
+			slot,
+			item
+		)
+	);
+}
+
+std::array<ItemStack, 46> Player::buildInventoryMenuSlots() const {
+	std::array<ItemStack, 46> slots{};
+
+	slots[0] = m_inventory.getSlot(41);
+	slots[1] = m_inventory.getSlot(42);
+	slots[2] = m_inventory.getSlot(43);
+	slots[3] = m_inventory.getSlot(44);
+	slots[4] = m_inventory.getSlot(45);
+
+	for (int i = 9; i <= 35; ++i) {
+		slots[i] = m_inventory.getSlot(i);
+	}
+
+	for (int i = 0; i <= 8; ++i) {
+		slots[36 + i] = m_inventory.getSlot(i);
+	}
+
+	slots[8] = m_inventory.getSlot(36);
+	slots[7] = m_inventory.getSlot(37);
+	slots[6] = m_inventory.getSlot(38);
+	slots[5] = m_inventory.getSlot(39);
+
+	slots[45] = m_inventory.getSlot(40);
+
+	return slots;
+}
+
+ItemStack& Player::getMenuSlot(int32_t menuSlot) {
+	switch (m_openMenu.type) {
+	case MenuType::Player: {
+		int32_t inventorySlot = MenuSlot::menuToInventorySlot(MenuType::Player, menuSlot);
+		if (inventorySlot < 0) throw std::out_of_range("Invalied player menu slot");
+
+		return m_inventory.getSlot(inventorySlot);
+	}
+
+	case MenuType::Generic9x1:
+	case MenuType::Generic9x2:
+	case MenuType::Generic9x3:
+	case MenuType::Generic9x4:
+	case MenuType::Generic9x5:
+	case MenuType::Generic9x6: {
+		int32_t inventorySlot = MenuSlot::menuToInventorySlot(m_openMenu.type, menuSlot);
+
+		if (inventorySlot >= 0) {
+			return m_inventory.getSlot(inventorySlot);
+		}
+
+		if (!m_openMenu.container) {
+			throw std::runtime_error("Menu container is null");
+		}
+
+		return m_openMenu.container->getSlot(menuSlot);
+	}
+
+	case MenuType::Furnace: {
+		int32_t inventorySlot = MenuSlot::menuToInventorySlot(MenuType::Furnace, menuSlot);
+
+		if (inventorySlot >= 0) {
+			return m_inventory.getSlot(inventorySlot);
+		}
+
+		if (!m_openMenu.container) {
+			throw std::runtime_error("Menu container is null");
+		}
+
+		return m_openMenu.container->getSlot(menuSlot);
+	}
+	}
+
+	throw std::out_of_range("Invalid menu slot");
 }

@@ -9,6 +9,7 @@
 #include "World/Chunk/ChunkSerializer/ChunkSerializer.hpp"
 #include "Entity/Player/DataSaver/PlayerDataSaveAndLoader.hpp"
 #include "Item/ItemInfo.hpp"
+#include "TempEventer/TempEventer.hpp"
 #include <iomanip>
 #include <sstream>
 
@@ -95,6 +96,18 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 
 		player->getWorld()->getChunkManager().updatePlayerLoadArea(player);
 		player->getWorld()->getChunkViewManager().updatePlayerView(player);
+
+		//Eventer eventer;
+
+		//eventer.run(player);
+
+		session->sendPacket(
+			PlayerInventory::createContainerSetContent(
+				0,
+				player->buildInventoryMenuSlots(),
+				ItemStack{}
+			)
+		);
 
 		session->startKeepAliveTimer();
 
