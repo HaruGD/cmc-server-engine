@@ -22,6 +22,8 @@ private:
 
 	BlockBreakState m_blockBreakState;
 
+	QuickCraftState m_quickCraftState;
+
 	int32_t m_viewDistance = 12;
 	std::unordered_set<int64_t> m_loadedChunks;
 
@@ -68,4 +70,10 @@ public:
 	std::array<ItemStack, 46> buildInventoryMenuSlots() const;
 
 	ItemStack& getMenuSlot(int32_t menuSlot);
+
+	QuickCraftState& getQuickCraftState() {
+		return m_quickCraftState;
+	}
+
+	int32_t getMenuSlotCount() const;
 };

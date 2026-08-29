@@ -2,6 +2,7 @@
 
 #include "Common.h"
 #include "Components.hpp"
+#include "Types.hpp"
 
 class World;
 
@@ -9,6 +10,8 @@ class Entity {
 protected:
 	int32_t m_entityId;
 	std::string m_uuid;
+
+	std::string m_typeName;
 
 	PositionComponent m_pos;
 	GameplayComponent m_gameplay;
@@ -18,12 +21,17 @@ protected:
 
 	World* m_world = nullptr;
 
+	int32_t m_protocolId = -1;
+
 public:
 	Entity(int32_t entityId, const std::string& uuid);
-	~Entity();
+	virtual ~Entity();
 
 	virtual void onSummon() {}
-	virtual void onDestroy() {}
+
+	void init(const std::string& typeName);
+
+	const std::string& getTypeName();
 
 	void tick();
 	virtual void onTick() {}
@@ -39,14 +47,18 @@ public:
 	void setDead(bool dead);
 
 	void setWorld(World* world);
+	World* getWorld();
 
 	void setPosition(double x, double y, double z);
+	void setPosition(Vec3 pos);
 	void setRotation(double yaw, double pitch);
+	void setRotation(Angle angle);
+	void setMotion(double x, double y, double z);
+	void setMotion(Vec3 motion);
 	void setOnGround(bool isOnGround);
 
 	virtual void onSetPosition() {}
 	virtual void onSetRotation() {}
+	virtual void onSetMotion() {}
 	virtual void onSetOnGround() {}
-
-	World* getWorld();
 };

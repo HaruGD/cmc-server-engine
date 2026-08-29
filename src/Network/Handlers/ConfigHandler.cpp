@@ -10,6 +10,7 @@
 #include "Entity/Player/DataSaver/PlayerDataSaveAndLoader.hpp"
 #include "Item/ItemInfo.hpp"
 #include "TempEventer/TempEventer.hpp"
+#include "Utils.hpp"
 #include <iomanip>
 #include <sstream>
 
@@ -41,7 +42,7 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 		Player* player = session->getWorldManager().addPlayer(
 			session->getWorldManager().getDefaultWorld()->getName(),
 			ServiceContainer::getEntityIdGenerator().getEntityId(),
-			ServiceContainer::uuidToString(session->playerInfo.uuid),
+			Utils::uuidToString(session->playerInfo.uuid),
 			session->playerInfo.name,
 			session
 		);
@@ -97,10 +98,6 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 		player->getWorld()->getChunkManager().updatePlayerLoadArea(player);
 		player->getWorld()->getChunkViewManager().updatePlayerView(player);
 
-		//Eventer eventer;
-
-		//eventer.run(player);
-
 		session->sendPacket(
 			PlayerInventory::createContainerSetContent(
 				0,
@@ -136,32 +133,5 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 			+ "] logged in with entity id " + std::to_string(player->getEntityId())
 			+ " at (" + posLog + ")";
 		Logger::logInfo(log, "Network");
-
-
-
-		//ItemStack stack;
-
-		//stack.itemId = 100;
-		//stack.count = 1;
-		//stack.components.set("minecraft:damage", int32_t(15));
-
-		//nlohmann::json json;
-		//json["itemId"] = stack.itemId;
-		//json["count"] = stack.count;
-		//json["components"] = stack.components.toJson();
-
-		//std::cout << json.dump(4) << std::endl;
-
-		//ItemStack loaded;
-
-
-		//loaded.itemId = json["itemId"].get<int32_t>();
-		//loaded.count = json["count"].get<int32_t>();
-		//loaded.components.fromJson(json["components"]);
-
-
-		//std::cout << "itemId: " << loaded.itemId << std::endl;
-		//std::cout << "count: " << loaded.count << std::endl;
-		//std::cout << "damage: " << loaded.components.getOr<int32_t>("minecraft:damage", 0) << std::endl;
 	}
 }

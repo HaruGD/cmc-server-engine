@@ -1,5 +1,5 @@
 #include "CommandReader.hpp"
-#include "Service/ServiceContainer.hpp"
+#include "Utils.hpp"
 
 CommandReader::CommandReader(const std::string& buffer) : m_buffer(buffer) {}
 
@@ -81,7 +81,7 @@ Token CommandReader::nextToken() {
 
         std::string raw = m_buffer.substr(presentCursor, cursor - presentCursor);
 
-        if (ServiceContainer::isNumber(raw)) {
+        if (Utils::isNumber(raw)) {
             return { CmdTokenType::Number, raw };
         }
 

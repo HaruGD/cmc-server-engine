@@ -5,6 +5,12 @@
 #include <array>
 #include <iostream>
 
+struct QuickCraftState {
+	bool active = false;
+	int type = 0;
+	std::vector<int16_t> slots;
+};
+
 class InventoryComponent {
 public:
 	static constexpr int32_t SLOT_COUNT = 46;

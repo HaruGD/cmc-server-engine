@@ -22,7 +22,7 @@ bool WorldManager::addWorld(std::unique_ptr<World> world) {
 		return false;
 	}
 
-	const auto& worldName = world->getWorldName();
+	const auto& worldName = world->getName();
 
 	if (m_worlds.find(worldName) != m_worlds.end()) {
 		return false;

@@ -130,6 +130,10 @@ public:
 		}
 	}
 
+	bool operator==(const DynamicContainer& other) const {
+		return m_values == other.m_values;
+	}
+
 private:
 	std::unordered_map<std::string, DynamicValue> m_values;
 };

@@ -301,3 +301,33 @@ ItemStack& Player::getMenuSlot(int32_t menuSlot) {
 
 	throw std::out_of_range("Invalid menu slot");
 }
+
+int32_t Player::getMenuSlotCount() const {
+	switch (m_openMenu.type) {
+	case MenuType::Player:
+		return 46;
+
+	case MenuType::Generic9x1:
+		return 9 + 36;
+
+	case MenuType::Generic9x2:
+		return 18 + 36;
+
+	case MenuType::Generic9x3:
+		return 27 + 36;
+
+	case MenuType::Generic9x4:
+		return 36 + 36;
+
+	case MenuType::Generic9x5:
+		return 45 + 36;
+
+	case MenuType::Generic9x6:
+		return 54 + 36;
+
+	case MenuType::Furnace:
+		return 3 + 36;
+	}
+
+	return 0;
+}

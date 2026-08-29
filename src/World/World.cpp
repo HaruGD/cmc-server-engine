@@ -1,8 +1,8 @@
 #include "World.hpp"
 #include "Network/Session/Session.hpp"
-#include <iostream>
 
 World::World(const std::string& worldName) : m_worldName(worldName), m_chunkManager() {
+    m_entityManager.init(this);
     m_chunkManager.start();
     m_chunkViewManager.start();
 }

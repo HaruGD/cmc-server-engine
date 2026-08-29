@@ -9,6 +9,8 @@
 #include "Console/ConsoleManager.hpp"
 #include "Console/ServerConsole.hpp"
 #include "Network/Session/SessionIdManager.hpp"
+#include "Entity/UUID/UUIDManager.hpp"
+#include "Entity/EntityTypeRegistry/EntityTypeRegistry.hpp"
 #include <array>
 
 class ServiceContainer {
@@ -21,6 +23,8 @@ private:
 	inline static ConsoleManager m_consoleManager;
 	inline static ServerConsole m_serverConsole;
 	inline static SessionIdManager m_sessionIdManager;
+	inline static UUIDManager m_uuidManager;
+	inline static EntityTypeRegistry m_entityTypeRegistry;
 
 public:
 	ServiceContainer() = default;
@@ -60,29 +64,12 @@ public:
 	inline static SessionIdManager& getSessionIdManager() {
 		return m_sessionIdManager;
 	}
-	
-	static std::string uuidToString(const std::array<uint8_t, 16>& uuid) {
-		static constexpr char hex[] = "0123456789abcdef";
 
-		std::string result;
-		result.reserve(36);
-
-		for (std::size_t i = 0; i < uuid.size(); ++i) {
-			if (i == 4 || i == 6 || i == 8 || i == 10) result.push_back('-');
-
-			result.push_back(hex[(uuid[i] >> 4) & 0x0F]);
-			result.push_back(hex[uuid[i] & 0x0F]);
-		}
-
-		return result;
+	inline static UUIDManager& getUUIDManager() {
+		return m_uuidManager;
 	}
 
-	static bool isNumber(const std::string& str) {
-		if (str.empty()) return false;
-
-		double value;
-		auto [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), value);
-
-		return ec == std::errc{} && ptr == str.data() + str.size();
+	inline static EntityTypeRegistry& getEntityTypeRegistry() {
+		return m_entityTypeRegistry;
 	}
 };
