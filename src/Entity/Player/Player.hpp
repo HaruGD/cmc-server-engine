@@ -32,6 +32,8 @@ private:
 public:
 	Player(uint32_t entityId, const std::string& uuid, const std::string& name, Session* session);
 
+	void init() override {}
+
 	void updateCooldown();
 
 	void recordDeathLocation(const std::string& world, double x, double y, double z);

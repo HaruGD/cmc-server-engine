@@ -9,7 +9,7 @@ Entity::~Entity() {
 	ServiceContainer::getEntityIdGenerator().release(m_entityId);
 }
 
-void Entity::init(const std::string& typeName) {
+void Entity::initTypeName(const std::string& typeName) {
 	m_typeName = typeName;
 
 	auto* info = ServiceContainer::getEntityTypeRegistry().getEntityType(m_typeName);
@@ -19,7 +19,7 @@ void Entity::init(const std::string& typeName) {
 	}
 }
 
-const std::string& Entity::getTypeName() {
+const std::string& Entity::getTypeName() const {
 	return m_typeName;
 }
 
@@ -118,5 +118,7 @@ void Entity::setMotion(Vec3 motion) {
 }
 
 void Entity::tick() {
+	m_componentContainer.tick();
+
 	onTick();
 }

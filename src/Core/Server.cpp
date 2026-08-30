@@ -88,8 +88,6 @@ bool Server::initialize() {
 
 	running_ = true;
 
-	doAccept();
-
 	//std::this_thread::sleep_for(std::chrono::seconds(3));
 
 	Logger::logInfo("Loading blocks...", "Server");
@@ -98,10 +96,26 @@ bool Server::initialize() {
 	Logger::logInfo("Loading items...", "Server");
 	ItemLoader::load(ServiceContainer::getItemRegistry(), "data/registries.json");
 
+	{
+		Logger::logInfo("Loading entities...", "Server");
+
+		const auto& registry = JsonLoader::loadJson("data/registries.json");
+		ServiceContainer::getEntityTypeRegistry().initialize(registry);
+	}
+
+	{
+		Logger::logInfo("Loading packets...", "Server");
+
+		const auto& registry = JsonLoader::loadJson("data/packets.json");
+		ServiceContainer::getPacketRegistry().initialize(registry);
+	}
+
 	Logger::logInfo("Loading properties...", "Server");
 	ServerConfigLoader::loadConfig(ServiceContainer::getServerConfig());
 
 	startTickLoop();
+
+	doAccept();
 
 	Logger::logInfo(
 		"Minecraft server has been initialized.",

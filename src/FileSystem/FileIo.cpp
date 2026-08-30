@@ -12,6 +12,7 @@ std::optional<std::string> FileIO::readText(const std::filesystem::path& path) {
 	std::ifstream file(path, std::ios::binary);
 
 	if (!file.is_open()) {
+		throw std::runtime_error("Failed to open file: " + path.string());
 		return std::nullopt;
 	}
 

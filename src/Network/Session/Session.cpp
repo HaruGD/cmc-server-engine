@@ -3,7 +3,7 @@
 #include "Network/Protocol/Packets/Status/StatusPackets.hpp"
 #include "Network/Protocol/Packets/Login/LoginPackets.hpp"
 #include "Network/Protocol/Packets/Configuration/ConfigPackets.hpp"
-#include "Network/Protocol/PacketIds.hpp"
+#include "Network/Protocol/PacketRegistry/PacketIds.hpp"
 #include "Network/Handlers/Handlers.hpp"
 #include "Service/ServiceContainer.hpp"
 #include "Logger/Logger.hpp"

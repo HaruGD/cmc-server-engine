@@ -4,7 +4,7 @@
 
 #include "Network/Packet/PacketWriter.hpp"
 #include "Network/Protocol/Packets/Play/PlayLogin.hpp"
-#include "Network/Protocol/PacketIds.hpp"
+#include "Network/Protocol/PacketRegistry/PacketIds.hpp"
 #include "Network/Protocol/Registries.hpp"
 #include "Network/Protocol/UpdateTags.hpp"
 #include "RegistryDataBuilder.hpp"

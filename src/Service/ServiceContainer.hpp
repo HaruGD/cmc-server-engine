@@ -11,6 +11,7 @@
 #include "Network/Session/SessionIdManager.hpp"
 #include "Entity/UUID/UUIDManager.hpp"
 #include "Entity/EntityTypeRegistry/EntityTypeRegistry.hpp"
+#include "Network/Protocol/PacketRegistry/PacketRegistry.hpp"
 #include <array>
 
 class ServiceContainer {
@@ -25,6 +26,7 @@ private:
 	inline static SessionIdManager m_sessionIdManager;
 	inline static UUIDManager m_uuidManager;
 	inline static EntityTypeRegistry m_entityTypeRegistry;
+	inline static PacketRegistry m_packetRegistry;
 
 public:
 	ServiceContainer() = default;
@@ -71,5 +73,9 @@ public:
 
 	inline static EntityTypeRegistry& getEntityTypeRegistry() {
 		return m_entityTypeRegistry;
+	}
+
+	inline static PacketRegistry& getPacketRegistry() {
+		return m_packetRegistry;
 	}
 };

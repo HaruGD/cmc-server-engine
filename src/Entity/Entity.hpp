@@ -3,6 +3,7 @@
 #include "Common.h"
 #include "Components.hpp"
 #include "Types.hpp"
+#include "Entity/Component/ComponentContainer.hpp"
 
 class World;
 
@@ -23,15 +24,18 @@ protected:
 
 	int32_t m_protocolId = -1;
 
+	ComponentContainer m_componentContainer;
+
 public:
 	Entity(int32_t entityId, const std::string& uuid);
 	virtual ~Entity();
 
 	virtual void onSummon() {}
 
-	void init(const std::string& typeName);
+	virtual void init() = 0;
+	void initTypeName(const std::string& typeName);
 
-	const std::string& getTypeName();
+	const std::string& getTypeName() const;
 
 	void tick();
 	virtual void onTick() {}

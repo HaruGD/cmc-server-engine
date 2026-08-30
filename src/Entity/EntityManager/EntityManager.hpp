@@ -31,11 +31,12 @@ public:
 	T* spawnEntity(const EntitySpawnContext& context) {
 		auto entity = std::make_unique<T>(m_idGenerator.getEntityId(), m_uuidManager.getRandomUUID());
 
+		entity->initTypeName(T::typeName);
+		entity->init();
+
 		entity->setPosition(context.position);
 		entity->setRotation(context.angle);
 		entity->setMotion(context.motion);
-
-		entity->init(T::typeName);
 
 		T* ptr = entity.get();
 		addEntity(std::move(entity));

@@ -79,9 +79,9 @@ public:
 			data.motionY = j["motion"].value("y", 0.0);
 			data.motionZ = j["motion"].value("z", 0.0);
 
-			data.lastX = j["last"]["pos"]["x"];
-			data.lastY = j["last"]["pos"]["y"];
-			data.lastZ = j["last"]["pos"]["z"];
+			data.lastX = j["last"]["pos"].value("x", 0.0);
+			data.lastY = j["last"]["pos"].value("y", 0.0);
+			data.lastZ = j["last"]["pos"].value("z", 0.0);
 
 			data.yaw = j["angle"].value("yaw", 0.0f);
 			data.pitch = j["angle"].value("pitch", 0.0f);
@@ -119,7 +119,7 @@ public:
 			data.gameMode = j.value("gamemode", 0);
 			data.previousGameMode = j.value("previous_gamemode", -1);
 
-			data.flying = j["flying"];
+			data.flying = j.value("flying", false);
 
 			if (data.selectedSlot >= 9) data.selectedSlot = 0;
 
