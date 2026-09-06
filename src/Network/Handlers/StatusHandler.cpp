@@ -1,47 +1,48 @@
 #include "Handlers.hpp"
 #include "Network/Packet/PacketReader.hpp"
 #include "Network/Packet/PacketWriter.hpp"
-#include "Network/Protocol/Packets/Status/StatusPackets.hpp"
+#include "Network/Protocol/Packets/Status/StatusRequest.hpp"
+#include "Network/Protocol/Packets/Status/StatusResponse.hpp"
+#include "Network/Protocol/Packets/Status/PingRequest.hpp"
+#include "Network/Protocol/Packets/Status/PongResponse.hpp"
 #include "Network/Session/Session.hpp"
 #include "Service/ServiceContainer.hpp"
 #include "Logger/Logger.hpp"
 
-using json = nlohmann::json;
+using namespace Status;
 
 void Handler::handleStatus(std::shared_ptr<Session> session, PacketReader& reader, uint32_t packetId) {
-	if (packetId == 0x00) {
-		StatusRequestPacket request;
+	if (packetId == Serverbound::StatusRequestPacket::getProtocolId()) {
+		Serverbound::StatusRequestPacket request;
 		request.read(reader);
 
 		auto& serverConfig = ServiceContainer::getServerConfig();
 
-		json statusJson;
+		nlohmann::json statusJson;
 		statusJson["version"]["name"] = serverConfig.version;
 		statusJson["version"]["protocol"] = serverConfig.protocol;
 
 		statusJson["players"]["max"] = serverConfig.maxPlayers;
 		statusJson["players"]["online"] = session->getWorldManager().getTotalPlayerCount();
-		statusJson["players"]["sample"] = json::array();
+		statusJson["players"]["sample"] = nlohmann::json::array();
 
 		statusJson["description"]["text"] = serverConfig.motd;
 
-		PacketWriter writer;
-		StatusResponsePacket response;
-		response.jsonResponse = statusJson.dump();
-		response.write(writer);
+		Clientbound::StatusResponsePacket response;
+		response.response = statusJson.dump();
 
-		session->sendPacket(writer.build(0x00));
+		session->sendPacket(response.build());
 		
 		Logger::logDebug("Sent Status Response JSON", "Handler/Status");
 	}
-	else if (packetId == 0x01) {
-		PingPongPacket64 ping;
+	else if (packetId == Serverbound::PingRequestPacket::getProtocolId()) {
+		Serverbound::PingRequestPacket ping;
 		ping.read(reader);
 
-		PacketWriter writer;
-		ping.write(writer);
+		Clientbound::PongResponsePacket pong;
+		pong.payload = ping.payload;
 
-		session->sendPacket(writer.build(0x01));
+		session->sendPacket(pong.build());
 
 		Logger::logDebug("Sent Pong Response (Payload: " + std::to_string(ping.payload) + ")", "Handler/Status");
 	}

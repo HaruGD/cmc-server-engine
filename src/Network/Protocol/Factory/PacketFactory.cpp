@@ -7,49 +7,8 @@
 #include <iostream>
 #include <array>
 
-namespace PacketFactory {
-	std::shared_ptr<Packet> createFeatureFlags() {
-		PacketWriter writer;
-
-		writer.writeVarInt(1);
-		writer.writeString("minecraft:vanilla");
-
-		return writer.build(ConfigPacket::FEATURE_FLAGS);
-	}
-
-	std::vector<std::shared_ptr<Packet>> createRegistryData() {
-		std::vector<std::shared_ptr<Packet>> registryData;
-
-		for (const auto& registry : registries) {
-			auto packet = RegistryDataBuilder::buildFromFolder(
-				ConfigPacket::REGISTRY_DATA,
-				registry.registryId,
-				registry.folder
-			);
-
-			registryData.push_back(packet);
-		}
-
-		return registryData;
-	}
-
-	std::shared_ptr<Packet> createUpdateTags() {
-		auto updateTagsPacket = UpdateTagsBuilder::build(
-			ConfigPacket::UPDATE_TAGS,
-			updateTags
-		);
-
-		return updateTagsPacket;
-	}
-
-	std::shared_ptr<Packet> createFinishConfiguration() {
-		PacketWriter writer;
-		return writer.build(ConfigPacket::FINISH_CONFIGURATION);
-	}
-}
-
 namespace PlayPacketFactory {
-	std::shared_ptr<Packet> createPlayLogin(Player* player) {
+	std::shared_ptr<PacketBuffer> createPlayLogin(Player* player) {
 		PacketWriter writer;
 	
 		// Entity ID
@@ -99,7 +58,7 @@ namespace PlayPacketFactory {
 		return writer.build(PlayPacket::LOGIN);
 	}
 
-	std::shared_ptr<Packet> createStartWaitingforLevelChunks() {
+	std::shared_ptr<PacketBuffer> createStartWaitingforLevelChunks() {
 		PacketWriter writer;
 	
 		writer.writeUnsignedByte(13);
@@ -108,7 +67,7 @@ namespace PlayPacketFactory {
 		return writer.build(PlayPacket::GAME_EVENT);
 	}
 
-	std::shared_ptr<Packet> createSetChunkCacheCenter(int32_t chunkX, int32_t chunkZ) {
+	std::shared_ptr<PacketBuffer> createSetChunkCacheCenter(int32_t chunkX, int32_t chunkZ) {
 		PacketWriter writer;
 	
 		writer.writeVarInt(chunkX);
@@ -117,7 +76,7 @@ namespace PlayPacketFactory {
 		return writer.build(PlayPacket::SET_CHUNK_CACHE_CENTER);
 	}
 
-	std::shared_ptr<Packet> createSynchronizePlayerPosition(double x, double y, double z, double mx, double my, double mz, float yaw, float pitch) {
+	std::shared_ptr<PacketBuffer> createSynchronizePlayerPosition(double x, double y, double z, double mx, double my, double mz, float yaw, float pitch) {
 		PacketWriter writer;
 	
 		writer.writeVarInt(1); // teleport ID
@@ -138,12 +97,12 @@ namespace PlayPacketFactory {
 		return writer.build(PlayPacket::SYNCHRONIZE_PLAYER_POSITION);
 	}
 
-	std::shared_ptr<Packet> createChunkBatchStart() {
+	std::shared_ptr<PacketBuffer> createChunkBatchStart() {
 		PacketWriter writer;
 		return writer.build(PlayPacket::CHUNK_BATCH_START);
 	}
 
-	std::shared_ptr<Packet>
+	std::shared_ptr<PacketBuffer>
 		createChunkDataAndUpdateLight(const SerializedChunk& chunk) {
 		PacketWriter writer;
 		PacketWriter chunkData;
@@ -350,7 +309,7 @@ namespace PlayPacketFactory {
 		);
 	}
 
-	std::shared_ptr<Packet> createChunkBatchFinished(unsigned int count) {
+	std::shared_ptr<PacketBuffer> createChunkBatchFinished(unsigned int count) {
 		PacketWriter writer;
 	
 		writer.writeVarInt(count);
@@ -358,7 +317,7 @@ namespace PlayPacketFactory {
 		return writer.build(PlayPacket::CHUNK_BATCH_FINISHED);
 	}
 
-	std::shared_ptr<Packet> createForgetLevelChunk(int32_t chunkX, int32_t chunkZ) {
+	std::shared_ptr<PacketBuffer> createForgetLevelChunk(int32_t chunkX, int32_t chunkZ) {
 		PacketWriter writer;
 
 		writer.writeInt(chunkZ);
@@ -374,7 +333,7 @@ constexpr uint8_t ABILITY_ALLOW_FLYING = 0x04;
 constexpr uint8_t ABILITY_INSTABUILD = 0x08;
 
 namespace PlayerAbilitiesPacket {
-	std::shared_ptr<Packet> createPlayerAbilities(const PlayerAbilitiesComponent& playerAbilities) {
+	std::shared_ptr<PacketBuffer> createPlayerAbilities(const PlayerAbilitiesComponent& playerAbilities) {
 		uint8_t flags = 0;
 
 		if (playerAbilities.invulnerable)
@@ -414,7 +373,7 @@ namespace PlayerInventory {
 		writer.writeVarInt(0); // negativeCount
 	}
 
-	std::shared_ptr<Packet> createContainerSetContent(int32_t stateId, const std::array<ItemStack, 46>& items, const ItemStack& carriedItem) {
+	std::shared_ptr<PacketBuffer> createContainerSetContent(int32_t stateId, const std::array<ItemStack, 46>& items, const ItemStack& carriedItem) {
 		PacketWriter writer;
 
 		writer.writeVarInt(0);
@@ -431,7 +390,7 @@ namespace PlayerInventory {
 		return writer.build(PlayPacket::CONTAINER_SET_CONTENT);
 	}
 
-	std::shared_ptr<Packet> createSetPlayerInventory(int32_t slot, const ItemStack& item) {
+	std::shared_ptr<PacketBuffer> createSetPlayerInventory(int32_t slot, const ItemStack& item) {
 		PacketWriter writer;
 
 		writer.writeVarInt(slot);

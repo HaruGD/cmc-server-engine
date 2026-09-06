@@ -15,8 +15,7 @@ public:
 		std::filesystem::path tagsFolder;
 	};
 
-	static std::shared_ptr<std::vector<std::uint8_t>> build(
-		std::int32_t packetId,
+	static std::vector<std::uint8_t> build(
 		const std::vector<RegistrySource>& registries);
 
 private:

@@ -1,13 +1,9 @@
 #include "Network/Session/Session.hpp"
 #include "Network/Packet/PacketReader.hpp"
-#include "Network/Protocol/Packets/Status/StatusPackets.hpp"
-#include "Network/Protocol/Packets/Login/LoginPackets.hpp"
-#include "Network/Protocol/Packets/Configuration/ConfigPackets.hpp"
 #include "Network/Protocol/PacketRegistry/PacketIds.hpp"
 #include "Network/Handlers/Handlers.hpp"
 #include "Service/ServiceContainer.hpp"
 #include "Logger/Logger.hpp"
-
 
 Session::Session(asio::ip::tcp::socket socket, WorldManager& worldManager)
 	: socket_(std::move(socket)),

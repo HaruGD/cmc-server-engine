@@ -1,5 +1,4 @@
 #include "Handlers.hpp"
-#include "Network/Protocol/Packets/Login/LoginPackets.hpp"
 #include "Network/Packet/PacketReader.hpp"
 #include "Network/Packet/PacketWriter.hpp"
 #include "Network/Session/Session.hpp"
@@ -8,30 +7,21 @@
 #include "Entity/Player/Player.hpp"
 #include "World/Chunk/ChunkSerializer/ChunkSerializer.hpp"
 #include "Entity/Player/DataSaver/PlayerDataSaveAndLoader.hpp"
+#include "Network/Protocol/Packets/Configuration/ClientInformation.hpp"
 #include "Item/ItemInfo.hpp"
 #include "TempEventer/TempEventer.hpp"
 #include "Utils.hpp"
 #include <iomanip>
 #include <sstream>
 
+//using namespace Play;
+
 void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reader, uint32_t packetId) {
 	if (packetId == 0x00) {
-		// Client Information (serverbound)
-		std::string locale = reader.readString();
-		int8_t viewDistance =
-			static_cast<int8_t>(reader.readUnsignedByte());
+		Configuration::Serverbound::ClientInformationPacket packet;
+		packet.read(reader);
 
-		int32_t chatMode = reader.readVarInt();
-		bool chatColors = reader.readBoolean();
-		uint8_t skinParts = reader.readUnsignedByte();
-		int32_t mainHand = reader.readVarInt();
-		bool enableTextFiltering = reader.readBoolean();
-		bool allowServerListings = reader.readBoolean();
-		int32_t particleStatus = reader.readVarInt();
-
-		session->playerInfo.viewDistance = viewDistance;
-
-		//Logger::logInfo("Client Info, Locale: " + locale + ", View Distance: " + std::to_string(static_cast<int>(viewDistance)), "Handler/Config");
+		session->playerInfo.viewDistance = packet.viewDistance;
 	}
 	else if (packetId == 0x03) {
 		//Logger::logInfo("Received Acknowledge Finish Config from client!", "Handler/Config");

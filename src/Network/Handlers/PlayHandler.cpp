@@ -1,5 +1,4 @@
 #include "Handlers.hpp"
-#include "Network/Protocol/Packets/Login/LoginPackets.hpp"
 #include "Network/Packet/PacketReader.hpp"
 #include "Network/Packet/PacketWriter.hpp"
 #include "Network/Session/Session.hpp"

@@ -8,11 +8,6 @@ struct PacketDirectionRegistry {
 	std::unordered_map<std::string, int32_t> clientbound;
 };
 
-enum class PacketDirection {
-	ServerBound,
-	ClientBound
-};
-
 class PacketRegistry {
 public:
 	void initialize(const nlohmann::json& json);

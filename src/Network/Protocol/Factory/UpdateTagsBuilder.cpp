@@ -207,9 +207,8 @@ UpdateTagsBuilder::resolveTag(
 	return result;
 }
 
-std::shared_ptr<std::vector<std::uint8_t>>
+std::vector<std::uint8_t>
 UpdateTagsBuilder::build(
-	std::int32_t packetId,
 	const std::vector<RegistrySource>& registries)
 {
 	PacketWriter writer;
@@ -309,5 +308,5 @@ UpdateTagsBuilder::build(
 		}
 	}
 
-	return writer.build(packetId);
+	return writer.getBuffer();
 }

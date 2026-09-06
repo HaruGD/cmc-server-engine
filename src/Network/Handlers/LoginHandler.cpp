@@ -1,51 +1,68 @@
 #include "Handlers.hpp"
-#include "Network/Protocol/Packets/Login/LoginPackets.hpp"
+
+#include "Network/Protocol/Packets/Login/Hello.hpp"
+#include "Network/Protocol/Packets/Login/LoginFinished.hpp"
+#include "Network/Protocol/Packets/Login/LoginAcknowledged.hpp"
+
+#include "Network/Protocol/Packets/Configuration/UpdateEnabledFeatures.hpp"
+#include "Network/Protocol/Packets/Configuration/RegistryData.hpp"
+#include "Network/Protocol/Packets/Configuration/UpdateTags.hpp"
+#include "Network/Protocol/Packets/Configuration/FinishConfiguration.hpp"
+
 #include "Network/Packet/PacketReader.hpp"
 #include "Network/Packet/PacketWriter.hpp"
+
 #include "Network/Session/Session.hpp"
 #include "Network/Protocol/Factory/PacketFactory.hpp"
 #include "Logger/Logger.hpp"
 
+using namespace Login;
+
 void Handler::handleLogin(std::shared_ptr<Session> session, PacketReader& reader, uint32_t packetId) {
-	if (packetId == 0x00) {
-		LoginStartPacket loginStart;
-		loginStart.read(reader);
+	if (packetId == Serverbound::HelloPacket::getProtocolId()) {
+		Serverbound::HelloPacket request;
+		request.read(reader);
 
-		Logger::logInfo("Player joining: " + loginStart.username, "Login");
+		Logger::logInfo("Player joining: " + request.username, "Login");
 
-		session->setPlayerName(loginStart.username);
+		session->setPlayerName(request.username);
 
-		session->playerInfo.name = loginStart.username;
-		session->playerInfo.uuid = loginStart.playerUuid;
+		session->playerInfo.name = request.username;
+		session->playerInfo.uuid = request.uuid;
 
-		LoginSuccessPacket loginSuccess;
-		loginSuccess.username = loginStart.username;
-		loginSuccess.uuid = loginStart.playerUuid;
+		Clientbound::LoginFinishedPacket response;
+		response.username = request.username;
+		response.uuid = request.uuid;
 
-		PacketWriter writer;
-		loginSuccess.write(writer);
-
-		session->sendPacket(writer.build(0x02));
-
-		//Logger::logInfo("Sent Login Success (0x02). Waiting for Login Acknowledged (0x03)...", "Handler/Login");
+		session->sendPacket(response.build());
 	}
-	else if (packetId == 0x03) {
-		//Logger::logInfo("Received Login Acknowledged from client!", "Handler/Login");
-
+	else if (packetId == Serverbound::LoginAcknowledgedPacket::getProtocolId()) {
 		session->setSessionState(SessionState::CONFIGURATION);
-		//Logger::logInfo("Transitioned to CONFIGURATION state", "Session");
 
-		auto featureFlagsPacket = PacketFactory::createFeatureFlags();
-		session->sendPacket(featureFlagsPacket);
+		{
+			Configuration::Clientbound::UpdateEnabledFeaturesPacket packet;
+			packet.features.push_back("minecraft:vanilla");
 
-		for (const auto& registryPacket : PacketFactory::createRegistryData()) {
-			session->sendPacket(registryPacket);
+			session->sendPacket(packet.build());
 		}
 
-		auto updateTagsPacket = PacketFactory::createUpdateTags();
-		session->sendPacket(updateTagsPacket);
+		{
+			for (const auto& registry : registries) {
+				Configuration::Clientbound::RegistryDataPacket packet;
+				packet.registry = registry;
 
-		auto finishConfigurationPacket = PacketFactory::createFinishConfiguration();
-		session->sendPacket(finishConfigurationPacket);
+				session->sendPacket(packet.build());
+			}
+		}
+
+		{
+			Configuration::Clientbound::UpdateTagsPacket packet;
+			session->sendPacket(packet.build());
+		}
+
+		{
+			Configuration::Clientbound::FinishConfigurationPacket packet;
+			session->sendPacket(packet.build());
+		}
 	}
 }

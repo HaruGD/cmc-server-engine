@@ -18,15 +18,14 @@ class RegistryDataBuilder {
 public:
     // registryId 예: "minecraft:worldgen/biome"
     // folderPath 예: "worldgen/biome" (data/worldgen/biome/*.json 을 읽음)
-    static std::shared_ptr<std::vector<uint8_t>> buildFromFolder(
-        int32_t packetId,
+    static std::vector<uint8_t> buildFromFolder(
         const std::string& registryId,
         const std::string& folderPath)
     {
         std::string fullPath = "data/" + folderPath;
         if (!fs::exists(fullPath) || !fs::is_directory(fullPath)) {
             std::cerr << "[RegistryData] Folder not found: " << fullPath << std::endl;
-            return nullptr;
+            throw std::runtime_error("Failed to load data");
         }
 
         // 1. 폴더 안 파일들을 먼저 순서대로 모은다 (순서 = 숫자 ID 순서이므로 정렬해서 일관성 유지)
@@ -54,46 +53,10 @@ public:
             // element 부분만 NBT로 인코딩 — 루트 컴파운드는 이름 없음
             std::vector<uint8_t> nbtBytes = encodeEntryNbt(path);
 
-            //std::cout
-            //    << "[RegistryData] Entry ID: "
-            //    << entryName
-            //    << ", NBT Size: "
-            //    << nbtBytes.size()
-            //    << "\n[NBT HEX] ";
-
-            //const std::size_t dumpSize =
-            //    std::min<std::size_t>(nbtBytes.size(), 64);
-
-            //for (std::size_t i = 0; i < dumpSize; ++i) {
-            //    std::printf("%02X ", nbtBytes[i]);
-            //}
-
-            //std::printf("\n");
-
             w.writeBytes(nbtBytes);
         }
 
-        auto packet = w.build(packetId);
-
-        //if (packet) {
-        //    std::cout
-        //        << "[RegistryData] Final Packet Size: "
-        //        << packet->size()
-        //        << "\n[PACKET HEX] ";
-
-        //    const std::size_t dumpSize =
-        //        std::min<std::size_t>(
-        //            packet->size(),
-        //            128
-        //        );
-
-        //    for (std::size_t i = 0; i < dumpSize; ++i) {
-        //        std::printf("%02X ", (*packet)[i]);
-        //    }
-
-        //    std::printf("\n");
-        //}
-        return packet;
+        return w.getBuffer();
     }
 
 private:
