@@ -1,24 +1,6 @@
 #pragma once
 #include <cstdint>
 
-namespace ConfigPacket {
-    // Clientbound (S -> C)
-    constexpr int32_t COOKIE_REQUEST = 0x00;
-    constexpr int32_t PLUGIN_MESSAGE = 0x01;
-    constexpr int32_t DISCONNECT = 0x02;
-    constexpr int32_t FINISH_CONFIGURATION = 0x03;
-    constexpr int32_t KEEP_ALIVE = 0x04;
-    constexpr int32_t PING = 0x05;
-    constexpr int32_t RESET_CHAT = 0x06;
-    constexpr int32_t REGISTRY_DATA = 0x07;
-    constexpr int32_t FEATURE_FLAGS = 0x0C;
-    constexpr int32_t UPDATE_TAGS = 0x0D;
-
-    // Serverbound (C -> S)
-    constexpr int32_t CLIENT_INFORMATION = 0x00;
-    constexpr int32_t ACK_FINISH_CONFIGURATION = 0x03;
-}
-
 namespace PlayPacket {
     // Clientbound (S -> C)
 

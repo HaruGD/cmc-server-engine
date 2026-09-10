@@ -1,33 +1,37 @@
+#include "Utils.hpp"
 #include "Handlers.hpp"
+#include "Logger/Logger.hpp"
+
 #include "Network/Packet/PacketReader.hpp"
 #include "Network/Packet/PacketWriter.hpp"
+
 #include "Network/Session/Session.hpp"
 #include "Network/Protocol/Factory/PacketFactory.hpp"
-#include "Logger/Logger.hpp"
+
 #include "Entity/Player/Player.hpp"
-#include "World/Chunk/ChunkSerializer/ChunkSerializer.hpp"
 #include "Entity/Player/DataSaver/PlayerDataSaveAndLoader.hpp"
+
+#include "World/Chunk/ChunkSerializer/ChunkSerializer.hpp"
+
 #include "Network/Protocol/Packets/Configuration/ClientInformation.hpp"
+#include "Network/Protocol/Packets/Configuration/FinishConfiguration.hpp"
+
 #include "Item/ItemInfo.hpp"
-#include "TempEventer/TempEventer.hpp"
-#include "Utils.hpp"
+
 #include <iomanip>
 #include <sstream>
 
 //using namespace Play;
 
 void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reader, uint32_t packetId) {
-	if (packetId == 0x00) {
+	if (packetId == Configuration::Serverbound::ClientInformationPacket::getProtocolId()) {
 		Configuration::Serverbound::ClientInformationPacket packet;
 		packet.read(reader);
 
 		session->playerInfo.viewDistance = packet.viewDistance;
 	}
-	else if (packetId == 0x03) {
-		//Logger::logInfo("Received Acknowledge Finish Config from client!", "Handler/Config");
-
+	else if (packetId == Configuration::Serverbound::FinishConfigurationPacket::getProtocolId()) {
 		session->setSessionState(SessionState::PLAY);
-		//Logger::logInfo("Transitioned to PLAY state!", "Session");
 
 		Player* player = session->getWorldManager().addPlayer(
 			session->getWorldManager().getDefaultWorld()->getName(),
@@ -66,24 +70,6 @@ void Handler::handleConfig(std::shared_ptr<Session> session, PacketReader& reade
 			player->getPos().motionX, player->getPos().motionY, player->getPos().motionZ,
 			player->getPos().yaw, player->getPos().pitch)
 		);
-		//->sendPacket(PlayPacketFactory::createChunkBatchStart());
-
-		//Chunk& chunk = player->getWorld()->getChunkManager().loadChunk(chunkX, chunkZ);
-
-		//session->sendPacket(
-		//	PlayPacketFactory::createChunkDataAndUpdateLight(ChunkSerializer::serialize(chunk))
-		//);
-
-		//int count = 1;
-		//for (int z = chunkZ - 8; z <= chunkZ + 8; ++z) {
-		//	for (int x = chunkX - 8; x <= chunkX + 8; ++x) {
-		//		if (x == chunkX && z == chunkZ) continue;
-		//		session->sendPacket(PlayPacketFactory::createChunkDataAndUpdateLight(ChunkSerializer::serialize(player->getWorld()->getChunkManager().loadChunk(x, z))));
-		//		count++;
-		//	}
-		//}
-
-		//session->sendPacket(PlayPacketFactory::createChunkBatchFinished(count));
 
 		player->getWorld()->getChunkManager().updatePlayerLoadArea(player);
 		player->getWorld()->getChunkViewManager().updatePlayerView(player);

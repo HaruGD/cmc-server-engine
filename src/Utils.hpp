@@ -2,6 +2,7 @@
 
 #include "Types.hpp"
 #include <array>
+#include <string>
 
 class Utils {
 public:
@@ -33,12 +34,12 @@ public:
 		return result;
 	}
 
-	static bool isNumber(const std::string& str) {
-		if (str.empty()) return false;
+	//static bool isNumber(const std::string& str) {
+	//	if (str.empty()) return false;
 
-		double value;
-		auto [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), value);
+	//	double value;
+	//	auto [ptr, ec] = std::from_chars(str.data(), str.data() + str.size(), value);
 
-		return ec == std::errc{} && ptr == str.data() + str.size();
-	}
+	//	return ec == std::errc{} && ptr == str.data() + str.size();
+	//}
 };

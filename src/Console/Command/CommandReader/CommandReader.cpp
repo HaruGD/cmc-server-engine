@@ -81,9 +81,9 @@ Token CommandReader::nextToken() {
 
         std::string raw = m_buffer.substr(presentCursor, cursor - presentCursor);
 
-        if (Utils::isNumber(raw)) {
-            return { CmdTokenType::Number, raw };
-        }
+        //if (Utils::isNumber(raw)) {
+        //    return { CmdTokenType::Number, raw };
+        //}
 
         return { CmdTokenType::Command, raw };
     }

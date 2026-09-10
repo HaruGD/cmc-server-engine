@@ -4,6 +4,7 @@
 #include "Network/Packet/PacketReader.hpp"
 #include "Network/Packet/PacketWriter.hpp"
 #include "PacketProtocol.hpp"
+#include "Logger/Logger.hpp"
 
 class Packet {
 public:
@@ -22,6 +23,10 @@ public:
 			T::direction,
 			T::state
 		);
+
+		if (id < 0) {
+			Logger::logError("Invalid Packet ID: " + T::name, "Packet");
+		}
 
 		return id;
 	}
